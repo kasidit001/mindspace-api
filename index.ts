@@ -12,6 +12,7 @@ import { statsRouter } from "./src/routes/stats";
 import { searchRouter } from "./src/routes/search";
 import { dashboardRouter } from "./src/routes/dashboard";
 import { authRouter } from "./src/routes/auth";
+import { drillsRouter } from "./src/routes/drills";
 import { AppError } from "./src/utils/errors";
 
 // Catch anything that slips past Express's own error handling (e.g. errors thrown
@@ -73,6 +74,7 @@ app.use("/api", notesRouter);
 app.use("/api", statsRouter);
 app.use("/api", searchRouter);
 app.use("/api", dashboardRouter);
+app.use("/api", drillsRouter);
 
 // Error-handling middleware must be registered last, after all routes, and take
 // exactly 4 args — that arity is how Express recognizes it as an error handler.

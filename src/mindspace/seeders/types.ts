@@ -34,13 +34,22 @@ export interface SeedLab {
   testCode?: string;
   hint?: string;
   /** 'sql' labs run in the browser via sql.js against `setupSql`; omitted = TypeScript code lab. */
-  kind?: "code" | "sql";
+  kind?: "code" | "sql" | "quiz" | "predict";
   setupSql?: string;
   /** The result table the learner's query must reproduce. */
   expected?: { columns: string[]; rows: unknown[][] };
   /** When false the row order is ignored while grading (no ORDER BY in the target query). */
   orderMatters?: boolean;
   solution?: string;
+  /** quiz: multiple-choice — `options`, the index of the right one, and why. */
+  options?: string[];
+  answerIndex?: number;
+  explanation?: string;
+  /** predict: code shown to the learner; `expectedOutput` is what real Node printed, one entry per line. */
+  snippet?: string;
+  expectedOutput?: string[];
+  /** Concept difficulty, used to mix a daily practice set (beginner | intermediate | advanced). */
+  level?: "beginner" | "intermediate" | "advanced";
 }
 
 export interface SeedCourse {

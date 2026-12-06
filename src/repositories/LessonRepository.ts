@@ -17,3 +17,13 @@ export function findByIdWithCourse(id: string, includeUnpublished = false) {
     ],
   });
 }
+
+// Every lab of every lesson in a published course, for the practice queue. Only the columns
+// the queue needs are read; drafts are excluded by the same inner join as above.
+export function findAllWithLabs() {
+  return Lesson.findAll({
+    attributes: ["id", "titleEn", "titleTh", "slug", "order", "sectionEn", "labs"],
+    include: [{ model: Course, as: "course", attributes: ["id", "title", "slug"], where: { published: true } }],
+    order: [["order", "ASC"]],
+  });
+}
