@@ -33,8 +33,8 @@ async function loadSeedCourses(): Promise<SeedCourse[]> {
 // getCourseTech(), which exists only for that endpoint's display purposes;
 // this is the actual queryable Tag data (see src/models/Tag.ts).
 const COURSE_TAGS: Record<string, string[]> = {
-  "typescript-for-js-programmers": ["TypeScript", "JavaScript"],
-  "typescript-tooling": ["TypeScript"],
+  "node-js-mastery": ["Node.js", "JavaScript", "Backend"],
+  "typescript-mastery": ["TypeScript", "JavaScript"],
   "typescript-oop": ["TypeScript"],
   "docker-for-beginners": ["Docker"],
   "react-ui-patterns": ["React", "JavaScript"],
@@ -42,11 +42,38 @@ const COURSE_TAGS: Record<string, string[]> = {
   "claude-agent-skills": ["Claude", "AI Agents"],
   "nuxt-for-vue-developers": ["Nuxt", "Vue"],
   "claude-code-agent-harness": ["Claude", "AI Agents"],
+  "sql-foundations": ["SQL", "Databases"],
+  "sql-advanced-querying": ["SQL", "Databases"],
+  "sql-performance-and-design": ["SQL", "Databases"],
 };
+
+// Courses that used to be seeded and were deliberately removed. Seeding only
+// ever adds/updates, so without this a removed seeder file would leave its
+// course (and its lessons) in every database that already had it. Deleted by
+// slug, children first, inside one transaction; notes keep existing but lose
+// their lesson link (lesson_id is nullable).
+const RETIRED_COURSE_SLUGS = ["typescript-tooling", "typescript-for-js-programmers"];
+
+async function retireCourses() {
+  for (const slug of RETIRED_COURSE_SLUGS) {
+    await sequelize.transaction(async (transaction) => {
+      const lessonIds = "(SELECT l.id FROM lessons l JOIN courses c ON c.id = l.course_id WHERE c.slug = :slug)";
+      const run = (sql: string) => sequelize.query(sql, { replacements: { slug }, transaction });
+      await run(`DELETE FROM lesson_embeddings WHERE lesson_id IN ${lessonIds}`);
+      await run(`DELETE FROM user_progress WHERE lesson_id IN ${lessonIds}`);
+      await run(`UPDATE notes SET lesson_id = NULL WHERE lesson_id IN ${lessonIds}`);
+      await run(`DELETE FROM lessons WHERE course_id IN (SELECT id FROM courses WHERE slug = :slug)`);
+      await run(`DELETE FROM course_tags WHERE course_id IN (SELECT id FROM courses WHERE slug = :slug)`);
+      await run(`DELETE FROM courses WHERE slug = :slug`);
+    });
+    console.log(`[seed] Retired course (if present): ${slug}`);
+  }
+}
 
 async function main() {
   await connectDB();
   await syncModels();
+  await retireCourses();
 
   const canEmbed = !!process.env.OPENAI_API_KEY;
   if (!canEmbed) {
