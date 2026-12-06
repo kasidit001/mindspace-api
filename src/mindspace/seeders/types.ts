@@ -30,8 +30,17 @@ export interface SeedLab {
   title: string;
   instructions: string;
   starterCode: string;
-  testCode: string;
+  /** Code labs only — SQL labs are graded by comparing result tables (see `expected`). */
+  testCode?: string;
   hint?: string;
+  /** 'sql' labs run in the browser via sql.js against `setupSql`; omitted = TypeScript code lab. */
+  kind?: "code" | "sql";
+  setupSql?: string;
+  /** The result table the learner's query must reproduce. */
+  expected?: { columns: string[]; rows: unknown[][] };
+  /** When false the row order is ignored while grading (no ORDER BY in the target query). */
+  orderMatters?: boolean;
+  solution?: string;
 }
 
 export interface SeedCourse {

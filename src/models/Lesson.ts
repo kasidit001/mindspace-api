@@ -19,8 +19,13 @@ export interface LessonLab {
   title: string;
   instructions: string;
   starterCode: string;
-  testCode: string;
+  testCode?: string;
   hint: string | null;
+  kind?: "code" | "sql";
+  setupSql?: string;
+  expected?: { columns: string[]; rows: unknown[][] };
+  orderMatters?: boolean;
+  solution?: string;
 }
 
 export class Lesson extends Model<InferAttributes<Lesson>, InferCreationAttributes<Lesson>> {
