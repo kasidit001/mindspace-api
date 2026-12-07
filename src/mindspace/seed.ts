@@ -67,6 +67,8 @@ const COURSE_TAGS: Record<string, string[]> = {
   "sql-foundations": ["SQL", "Databases"],
   "sql-advanced-querying": ["SQL", "Databases"],
   "sql-performance-and-design": ["SQL", "Databases"],
+  "master-ai": ["AI", "LLM"],
+  "master-linux": ["Linux", "Shell"],
 };
 
 // Courses that used to be seeded and were deliberately removed. Seeding only
