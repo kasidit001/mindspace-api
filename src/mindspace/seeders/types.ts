@@ -25,6 +25,19 @@ export interface SeedLesson {
   sectionTh?: string;
 }
 
+/** Thai text for the learner-facing fields of a lab. Every field is optional:
+ *  a missing one falls back to the English original in the UI. Code, SQL, test
+ *  code and expected values are never translated. Kept in
+ *  ../translations/<course-slug>.ts, keyed by lab id, and merged in by seed.ts. */
+export interface LabTh {
+  title?: string;
+  instructions?: string;
+  hint?: string;
+  explanation?: string;
+  /** Same length and order as the lab's English `options`. */
+  options?: string[];
+}
+
 export interface SeedLab {
   id: string;
   title: string;
@@ -50,6 +63,8 @@ export interface SeedLab {
   expectedOutput?: string[];
   /** Concept difficulty, used to mix a daily practice set (beginner | intermediate | advanced). */
   level?: "beginner" | "intermediate" | "advanced";
+  /** Filled in by seed.ts from ../translations/<course-slug>.ts, not written in the seeder. */
+  th?: LabTh;
 }
 
 export interface SeedCourse {

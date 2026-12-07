@@ -32,6 +32,7 @@ export interface LessonLab {
   snippet?: string;
   expectedOutput?: string[];
   level?: "beginner" | "intermediate" | "advanced";
+  th?: { title?: string; instructions?: string; hint?: string; explanation?: string; options?: string[] };
 }
 
 export class Lesson extends Model<InferAttributes<Lesson>, InferCreationAttributes<Lesson>> {

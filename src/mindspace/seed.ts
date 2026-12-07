@@ -5,7 +5,7 @@ import { syncModels, Course, Lesson } from "../models";
 import { embedAndStoreLesson } from "../services/embedding.service";
 import * as tagService from "../services/tag.service";
 import sequelize from "../config/database";
-import type { SeedCourse } from "./seeders/types";
+import type { LabTh, SeedCourse, SeedLab } from "./seeders/types";
 
 // Each course is its own file under ./seeders/ (one `export default SeedCourse`
 // per file, named after the course slug) -- adding a course means creating a
@@ -13,6 +13,28 @@ import type { SeedCourse } from "./seeders/types";
 // ./migrations/ works: this loader just reads the directory, same as
 // migrate.ts does for migrations.
 const SEEDERS_DIR = path.join(import.meta.dir, "seeders");
+
+const TRANSLATIONS_DIR = path.join(import.meta.dir, "translations");
+
+/** Thai lab text for one course (translations/<slug>.ts), keyed by lab id. */
+async function loadLabTranslations(slug: string): Promise<Record<string, LabTh>> {
+  const file = path.join(TRANSLATIONS_DIR, `${slug}.ts`);
+  if (!fs.existsSync(file)) return {};
+  return (await import(file)).default as Record<string, LabTh>;
+}
+
+interface LessonTh { titleTh?: string; sectionTh?: string; contentTh?: string }
+
+/** Thai lesson text for one course (translations/<slug>.lessons.json), keyed by lesson slug. */
+function loadLessonTranslations(slug: string): Record<string, LessonTh> {
+  const file = path.join(TRANSLATIONS_DIR, `${slug}.lessons.json`);
+  if (!fs.existsSync(file)) return {};
+  return JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, LessonTh>;
+}
+
+function withThai(labs: SeedLab[] | undefined, th: Record<string, LabTh>): SeedLab[] | undefined {
+  return labs?.map((lab) => (th[lab.id] ? { ...lab, th: th[lab.id] } : lab));
+}
 
 async function loadSeedCourses(): Promise<SeedCourse[]> {
   const files = fs
@@ -113,29 +135,37 @@ async function main() {
       await tagService.attachToCourse(course.id, tag.id);
     }
 
+    const labTh = await loadLabTranslations(courseSeed.slug);
+    const lessonTh = loadLessonTranslations(courseSeed.slug);
+
     for (const lessonSeed of courseSeed.lessons) {
+      const labs = withThai(lessonSeed.labs, labTh) ?? null;
+      const tr = lessonTh[lessonSeed.slug];
+      const titleTh = lessonSeed.titleTh ?? tr?.titleTh ?? null;
+      const contentTh = lessonSeed.contentTh ?? tr?.contentTh ?? null;
+      const sectionTh = lessonSeed.sectionTh ?? tr?.sectionTh ?? null;
       const [lesson] = await Lesson.findOrCreate({
         where: { courseId: course.id, slug: lessonSeed.slug },
         defaults: {
           courseId: course.id,
           titleEn: lessonSeed.titleEn,
-          titleTh: lessonSeed.titleTh ?? null,
+          titleTh,
           contentEn: lessonSeed.contentEn,
-          contentTh: lessonSeed.contentTh ?? null,
-          labs: lessonSeed.labs ?? null,
+          contentTh,
+          labs,
           sectionEn: lessonSeed.sectionEn ?? null,
-          sectionTh: lessonSeed.sectionTh ?? null,
+          sectionTh,
           order: lessonSeed.order,
         },
       });
       await lesson.update({
         titleEn: lessonSeed.titleEn,
-        titleTh: lessonSeed.titleTh ?? null,
+        titleTh,
         contentEn: lessonSeed.contentEn,
-        contentTh: lessonSeed.contentTh ?? null,
-        labs: lessonSeed.labs ?? null,
+        contentTh,
+        labs,
         sectionEn: lessonSeed.sectionEn ?? null,
-        sectionTh: lessonSeed.sectionTh ?? null,
+        sectionTh,
         order: lessonSeed.order,
       });
 
