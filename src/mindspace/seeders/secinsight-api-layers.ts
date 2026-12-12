@@ -808,7 +808,7 @@ Eight steps, applied identically to every endpoint in this repo: mount → route
 | Security headers | helmet, cors | \`^8.1.0\` |
 | Logger | winston | \`^3.19.0\` |
 | Email | mailgun.js | \`^12.9.0\` |
-| Other | cron, dayjs, multer, rss-parser, cookie-parser | -- |
+| Other | cron (listed in \`package.json\` but imported by no file as of 2026-12-11), dayjs, multer, rss-parser, cookie-parser | -- |
 | Testing | Jest + ts-jest + Supertest | \`^29.7.0\` |
 | Lint / format | ESLint 9 + Prettier + husky + lint-staged + commitlint | -- |
 
@@ -2665,6 +2665,338 @@ external client ทุกตัวในบทเรียนก่อนหน�
 ## สรุป
 
 ไม่ว่าจะเป็นบริการไหน auth scheme หรือการตั้งค่า retry แบบใด ความล้มเหลวจากบริการไหนก็ตามในเก้าตัวนี้จะลงเอยในโค้ดนี้เป็น \`UpstreamError\` รูปร่างเดียวกัน โดยคง status เดิมไว้ -- จุดประสงค์ของ interceptor คือไม่ต้องมีอะไรเหนือ \`axiosInstance.ts\` ที่ต้องรู้ว่ากำลังคุยกับบริการไหนในเก้าตัวนี้ เพื่อจะจัดการความล้มเหลวได้อย่างสมเหตุสมผล`,
+      },
+      {
+        slug: "two-layer-authorization-ownership",
+        titleEn: "Two-Layer Authorization — Role at the Router, Ownership in the UseCase",
+        titleTh: "สิทธิ์สองชั้น — บทบาทที่ Router ความเป็นเจ้าของใน UseCase",
+        order: 32,
+        sectionEn: "Deep Dive: Auth Stack",
+        sectionTh: "เจาะลึก: Auth Stack",
+        contentEn: `Knowing a caller's role answers "may this kind of user call this endpoint?". It does not answer "may this user touch *this* record?". The backend standard splits those into two checks on purpose.
+
+| Layer | Check | Where |
+| --- | --- | --- |
+| 1 | Role (\`ORG_ADMIN\`, \`SYSTEM_ADMIN\`, ...) | Router mount, \`src/routes/v1/index.ts\` |
+| 2 | Ownership of the data | Inside the UseCase |
+
+### Why the role check is not enough
+
+\`DELETE /api/v1/events/42\` passes layer 1 for every logged-in user allowed to delete events. If the UseCase never asks whose event 42 is, any such user can change \`42\` to \`43\` in the URL and delete someone else's record. That attack is called IDOR (insecure direct object reference), and it is the reason layer 2 exists.
+
+### What the UseCase does
+
+1. Receives the already-validated \`T*Request\` plus the caller's id.
+2. Loads the record through a Service.
+3. Compares the record's owner (or organization) with the caller. A mismatch throws \`AuthorizationError\`.
+4. Strips caller data such as \`actorId\` from the payload before calling the Service, so lower layers cannot be handed a forged value.
+
+### Never trust caller data in the request
+
+Values that arrive with a request (an id in the body, a role claim) are untrusted. The UseCase re-reads the real values from the database. This is the same reason \`requireRole\` reads the role from the DB-backed auth payload, not from the raw token claim.
+
+### Users and admins
+
+By default a user reads and changes only their own data. Admin roles widen that scope on purpose, and the widening is written in the UseCase, not left implicit.
+
+## Conclusion
+
+Router: "what kind of caller are you?". UseCase: "is this record yours?". Skipping the second question is how one logged-in user ends up reading or deleting another user's data.
+
+*Source: the backend standard \`docs/team/standards/code-base-api.md\` (2026-12-11). The ownership rule is documented there; spot-check a specific UseCase before relying on it.*`,
+        contentTh: `การรู้ว่าผู้เรียกมีบทบาทอะไรตอบได้แค่ว่า "ผู้ใช้ประเภทนี้เรียก endpoint นี้ได้ไหม" ไม่ได้ตอบว่า "ผู้ใช้คนนี้แตะ *record นี้* ได้ไหม" มาตรฐาน backend จึงแยกเป็นสองการตรวจโดยตั้งใจ
+
+| ชั้น | ตรวจอะไร | ที่ไหน |
+| --- | --- | --- |
+| 1 | บทบาท (\`ORG_ADMIN\`, \`SYSTEM_ADMIN\`, ...) | จุดต่อ router ที่ \`src/routes/v1/index.ts\` |
+| 2 | ความเป็นเจ้าของข้อมูล | ภายใน UseCase |
+
+### ทำไมตรวจบทบาทอย่างเดียวไม่พอ
+
+\`DELETE /api/v1/events/42\` ผ่านชั้น 1 สำหรับผู้ใช้ที่ล็อกอินและมีสิทธิ์ลบ event ทุกคน ถ้า UseCase ไม่ถามว่า event 42 เป็นของใคร ผู้ใช้คนไหนก็แก้ \`42\` เป็น \`43\` ใน URL แล้วลบข้อมูลของคนอื่นได้ การโจมตีแบบนี้เรียก IDOR (insecure direct object reference) และเป็นเหตุผลที่ต้องมีชั้นที่ 2
+
+### UseCase ทำอะไร
+
+1. รับ \`T*Request\` ที่ตรวจแล้ว พร้อม id ของผู้เรียก
+2. โหลด record ผ่าน Service
+3. เทียบเจ้าของ (หรือองค์กร) ของ record กับผู้เรียก ถ้าไม่ตรงให้โยน \`AuthorizationError\`
+4. ตัดข้อมูลผู้เรียก เช่น \`actorId\` ออกจาก payload ก่อนส่งให้ Service ชั้นล่างจะได้ไม่ถูกส่งค่าปลอมมา
+
+### ห้ามเชื่อข้อมูลของผู้เรียกที่มากับ request
+
+ค่าที่มากับ request (id ใน body, role claim) เชื่อไม่ได้ UseCase ต้องอ่านค่าจริงจากฐานข้อมูลใหม่ เหตุผลเดียวกับที่ \`requireRole\` อ่านบทบาทจาก auth payload ที่มาจาก DB ไม่ใช่จาก claim ดิบใน token
+
+### ผู้ใช้และผู้ดูแล
+
+โดยปริยายผู้ใช้อ่านและแก้ได้เฉพาะข้อมูลของตัวเอง บทบาทผู้ดูแลขยายขอบเขตนี้โดยตั้งใจ และการขยายต้องเขียนไว้ใน UseCase ไม่ปล่อยให้เป็นนัย
+
+## สรุป
+
+Router ถามว่า "คุณเป็นผู้เรียกประเภทไหน" UseCase ถามว่า "record นี้เป็นของคุณไหม" ถ้าข้ามคำถามที่สอง ผู้ใช้ที่ล็อกอินคนหนึ่งก็อ่านหรือลบข้อมูลของอีกคนได้
+
+*ที่มา: มาตรฐาน backend \`docs/team/standards/code-base-api.md\` (2026-12-11) กฎเรื่องความเป็นเจ้าของมีในเอกสาร ควรเปิดดู UseCase จริงสักตัวก่อนยึดเป็นข้อสรุป*`,
+      },
+      {
+        slug: "route-groups-guard-matrix",
+        titleEn: "Route Groups and the Guard Matrix",
+        titleTh: "กลุ่มเส้นทางและตารางตัวกั้นสิทธิ์",
+        order: 33,
+        sectionEn: "The Layer Chain",
+        sectionTh: "ไล่โค้ดตาม Layer",
+        contentEn: `The middleware lesson lists guards by file. This lesson lists them by *route group*, because when you open a Controller the first question is "who could even reach this?".
+
+Guards that protect logged-in callers are attached once, at the mount in \`src/routes/v1/index.ts\`, not on each route. Every path under \`/api\` also passes the global rate limiter first.
+
+| Group | Paths | Guard at the mount |
+| --- | --- | --- |
+| Outside the version prefix | \`/api/health\`, \`/api/public\` | None. \`/api/public\` is rate limited per IP and everything in it is meant to be world-readable |
+| No identity check | \`/auth\`, \`/request-trial\` | No \`authMiddleware\` (you cannot require a login to log in) |
+| Logged in | \`/users\`, \`/mfa\`, \`/cves\`, \`/attributes\`, \`/events\`, \`/thai-threat-news\`, \`/cyberlen\`, \`/commons\`, \`/ai-insight\`, \`/org-insight\` | \`authMiddleware\` |
+| Logged in plus role | \`/org-admin\`, \`/team-admin\`, \`/system-admin\`, \`/sale\`, \`/executive\`, \`/threat-news\` | \`ORG_ADMIN\`, \`TEAM_ADMIN\`, \`SYSTEM_ADMIN\`, \`SALE\`, \`ORG_ADMIN\` or \`SYSTEM_ADMIN\`, and \`ORG_ADMIN\` or \`TEAM_ADMIN\` respectively (\`/threat-news\` takes the last pair) |
+| Machine to machine | \`/external\`, \`/internal/cron\` | Nothing at the mount. Guards sit on each route inside the file; all 7 cron routes use \`cronAuthMiddleware\` |
+
+### Rules that follow
+
+- Roles are referenced through the \`USER_ROLES\` constant, never typed as strings.
+- A new group under \`/api/v1\` needs a deliberate choice from this table. Forgetting to pick one leaves it with no guard at all.
+- Public means public: never put anything in \`/api/public\` that you would not put on the internet.
+
+### Using the table when reading code
+
+Open the Controller, find its path prefix here, and you know the minimum caller. Then check the UseCase for the second layer (see the two-layer authorization lesson).
+
+*Source: \`docs/team/standards/code-base-api.md\` (2026-12-11). The \`/external\` per-route guards and part of \`/users\` were not opened by the author of that document; read the route file before depending on them.*`,
+        contentTh: `บทเรื่อง middleware เรียงตัวกั้นตามไฟล์ บทนี้เรียงตาม *กลุ่มเส้นทาง* เพราะตอนเปิด Controller คำถามแรกคือ "ใครเข้าถึงตรงนี้ได้บ้าง"
+
+ตัวกั้นสำหรับผู้ที่ล็อกอินติดครั้งเดียวที่จุดต่อ (mount) ใน \`src/routes/v1/index.ts\` ไม่ติดทีละ route ทุกเส้นทางใต้ \`/api\` ผ่านตัวจำกัดความถี่กลางก่อนเสมอ
+
+| กลุ่ม | เส้นทาง | ตัวกั้นที่จุดต่อ |
+| --- | --- | --- |
+| นอกเลขรุ่น | \`/api/health\`, \`/api/public\` | ไม่มี \`/api/public\` จำกัดความถี่ต่อ IP และทุกอย่างในนั้นตั้งใจให้ทุกคนอ่านได้ |
+| ไม่มีตัวตรวจตัวตน | \`/auth\`, \`/request-trial\` | ไม่มี \`authMiddleware\` (จะบังคับล็อกอินก่อนล็อกอินไม่ได้) |
+| ต้องล็อกอิน | \`/users\`, \`/mfa\`, \`/cves\`, \`/attributes\`, \`/events\`, \`/thai-threat-news\`, \`/cyberlen\`, \`/commons\`, \`/ai-insight\`, \`/org-insight\` | \`authMiddleware\` |
+| ล็อกอินและมีบทบาท | \`/org-admin\`, \`/team-admin\`, \`/system-admin\`, \`/sale\`, \`/executive\`, \`/threat-news\` | \`ORG_ADMIN\`, \`TEAM_ADMIN\`, \`SYSTEM_ADMIN\`, \`SALE\`, \`ORG_ADMIN\` หรือ \`SYSTEM_ADMIN\`, และ \`ORG_ADMIN\` หรือ \`TEAM_ADMIN\` ตามลำดับ (\`/threat-news\` ใช้คู่สุดท้าย) |
+| เครื่องเรียกเครื่อง | \`/external\`, \`/internal/cron\` | ไม่มีที่จุดต่อ ตัวกั้นติดทีละ route ในไฟล์ ทั้ง 7 route ของ cron ใช้ \`cronAuthMiddleware\` |
+
+### กฎที่ตามมา
+
+- บทบาทอ้างผ่านค่าคงที่ \`USER_ROLES\` ห้ามพิมพ์เป็นข้อความตรง ๆ
+- กลุ่มใหม่ใต้ \`/api/v1\` ต้องเลือกจากตารางนี้อย่างจงใจ ถ้าลืมเลือกก็จะไม่มีตัวกั้นเลย
+- public คือ public: ห้ามใส่อะไรใน \`/api/public\` ที่ไม่กล้าวางบนอินเทอร์เน็ต
+
+### ใช้ตารางนี้ตอนอ่านโค้ด
+
+เปิด Controller หาคำนำหน้าเส้นทางในตารางนี้ ก็รู้ผู้เรียกขั้นต่ำ แล้วค่อยดู UseCase สำหรับชั้นที่สอง (ดูบทสิทธิ์สองชั้น)
+
+*ที่มา: \`docs/team/standards/code-base-api.md\` (2026-12-11) ผู้เขียนเอกสารนั้นยังไม่ได้เปิดดูตัวกั้นรายตัวของ \`/external\` และบางส่วนของ \`/users\` ควรอ่านไฟล์ route ก่อนพึ่งพา*`,
+      },
+      {
+        slug: "background-work-without-a-queue",
+        titleEn: "Background Work Without a Queue — Cron, Idempotency, In-Request Email",
+        titleTh: "งานเบื้องหลังที่ไม่มีคิว — Cron, รันซ้ำได้, อีเมลในรอบ request",
+        order: 34,
+        sectionEn: "Operations",
+        sectionTh: "การปฏิบัติการ",
+        contentEn: `This system has no job queue. There are two ways work happens outside a user's click, and both are simple on purpose.
+
+### 1. Scheduled work: Cloud Scheduler calls an endpoint
+
+Google Cloud Scheduler sends \`POST /api/v1/internal/cron/*\`. The entry points live in \`src/cron/\` (7 jobs). The route group has no guard at the mount; each route carries \`cronAuthMiddleware\`, which verifies a Google-signed OIDC token (signature, issuer, audience, invoker email), because the caller is a scheduler, not a person.
+
+The \`cron\` package in \`package.json\` is not what runs these. As of 2026-12-11 no file imports it.
+
+### The rule: a job must be safe to run twice
+
+The scheduler may fire the same job again (a retry, a duplicate delivery). So every job has to be **idempotent**: running it twice leaves the data exactly as running it once.
+
+| Pattern | Idempotent? |
+| --- | --- |
+| Upsert a CVE row by its \`cveId\` | Yes |
+| \`UPDATE ... SET status = 'done' WHERE id = :id\` | Yes |
+| Insert a new row for every run | No, the second run duplicates |
+| Increment a counter | No |
+
+When a job needs "insert", key it on something natural (\`cveId\`, a date) and upsert.
+
+### 2. Email: sent inside the request
+
+There is no mail queue. The UseCase awaits \`EmailService\` in the same request, after the database write has succeeded. That order matters: if the write fails nobody gets a mail about something that did not happen. The cost is that a slow mail provider slows the response, and a mail failure after a successful write needs a deliberate decision from the UseCase (report it, or swallow it and log).
+
+### Checklist for a new background job
+
+1. Entry point in \`src/cron/\`, route under \`/internal/cron\`, guarded by \`cronAuthMiddleware\`.
+2. The work lives in a UseCase like any other; the cron file only calls it.
+3. Re-run it twice in a test and compare the data.
+
+*Source: \`docs/team/standards/code-base-api.md\` (2026-12-11). Only one of the 27 \`EmailService\` call sites was checked against the "after the write" rule.*`,
+        contentTh: `ระบบนี้ไม่มีคิวงาน งานที่เกิดนอกเหนือจากการคลิกของผู้ใช้มี 2 แบบ และเรียบง่ายโดยตั้งใจ
+
+### 1. งานตามเวลา: Cloud Scheduler เรียก endpoint
+
+Google Cloud Scheduler ยิง \`POST /api/v1/internal/cron/*\` จุดเริ่มงานอยู่ใน \`src/cron/\` (7 งาน) กลุ่มเส้นทางนี้ไม่มีตัวกั้นที่จุดต่อ แต่ละ route ติด \`cronAuthMiddleware\` ที่ตรวจ OIDC token ที่ Google เซ็น (ลายเซ็น issuer audience และอีเมลผู้เรียก) เพราะผู้เรียกคือตัวตั้งเวลา ไม่ใช่คน
+
+package \`cron\` ใน \`package.json\` ไม่ใช่ตัวที่รันงานเหล่านี้ ณ 2026-12-11 ไม่มีไฟล์ใด import
+
+### กฎ: งานต้องรันซ้ำได้อย่างปลอดภัย
+
+ตัวตั้งเวลาอาจยิงงานเดิมซ้ำ (retry หรือส่งซ้ำ) ทุกงานจึงต้อง **idempotent**: รันสองครั้งแล้วข้อมูลเหมือนรันครั้งเดียว
+
+| รูปแบบ | idempotent? |
+| --- | --- |
+| upsert แถว CVE ด้วย \`cveId\` | ใช่ |
+| \`UPDATE ... SET status = 'done' WHERE id = :id\` | ใช่ |
+| insert แถวใหม่ทุกครั้งที่รัน | ไม่ รอบสองซ้ำ |
+| เพิ่มตัวนับ | ไม่ |
+
+เมื่องานต้อง "insert" ให้ผูกกับค่าธรรมชาติ (\`cveId\`, วันที่) แล้ว upsert
+
+### 2. อีเมล: ส่งในรอบ request
+
+ไม่มีคิวอีเมล UseCase รอ \`EmailService\` ในรอบ request เดียวกัน หลังเขียนฐานข้อมูลสำเร็จ ลำดับนี้สำคัญ: ถ้าเขียนไม่สำเร็จจะไม่มีใครได้อีเมลเรื่องที่ไม่ได้เกิดขึ้น ราคาที่จ่ายคือถ้าผู้ให้บริการอีเมลช้า response ก็ช้า และถ้าอีเมลล้มหลังเขียนสำเร็จ UseCase ต้องตัดสินใจอย่างจงใจ (รายงาน หรือกลืนแล้วบันทึก log)
+
+### เช็คลิสต์สำหรับงานเบื้องหลังใหม่
+
+1. จุดเริ่มใน \`src/cron/\` route ใต้ \`/internal/cron\` ติด \`cronAuthMiddleware\`
+2. งานจริงอยู่ใน UseCase เหมือนงานอื่น ไฟล์ cron แค่เรียก
+3. รันสองครั้งในการทดสอบแล้วเทียบข้อมูล
+
+*ที่มา: \`docs/team/standards/code-base-api.md\` (2026-12-11) ตรวจกฎ "หลังเขียนฐานข้อมูล" กับจุดเรียก \`EmailService\` แค่ 1 จาก 27 จุด*`,
+      },
+      {
+        slug: "config-boundary-one-env-reader",
+        titleEn: "The Config Boundary — One File Reads the Environment",
+        titleTh: "เส้นแบ่งของ Config — ไฟล์เดียวอ่าน environment",
+        order: 35,
+        sectionEn: "Operations",
+        sectionTh: "การปฏิบัติการ",
+        contentEn: `The rule: only \`src/config/\` reads \`process.env\`. Services, UseCases and middleware import typed config values instead.
+
+### Why
+
+- **One list.** Everything the app depends on from the environment is visible in one file. A deploy checklist is that file.
+- **One default.** A default like the DB port is written once, not repeated in three places that can drift apart.
+- **Testable layers.** A Service that imports a config value can be tested by changing that value, not by mutating a global.
+- **Fail early.** Missing required settings are caught where config is built, at startup, not on the first request that needs them.
+
+### Secrets
+
+Real values never live in code. Committed \`1pw.<environment>.env\` files hold only \`op://...\` references; \`bun run env:dev\` asks 1Password to fill in a local \`.env\`. Never log passwords, tokens or API keys.
+
+### The same idea in this course's own API
+
+The \`mindspace-api\` repo follows this rule: \`src/config/env.ts\` is the only file that touches \`process.env\`, exporting an \`env\` object (\`env.port\`, \`env.webOrigin\`, \`env.db.*\`, \`env.sessionSecret\`). \`src/config/database.ts\`, \`src/services/auth.service.ts\` and \`index.ts\` all import from it.
+
+\`\`\`ts
+// src/config/env.ts -- the only reader
+export const env = {
+  port: Number(process.env.PORT ?? 8080),
+  sessionSecret: process.env.SESSION_SECRET,
+  // ...
+} as const;
+
+// any other layer
+import { env } from "../config/env";
+app.listen(env.port);
+\`\`\`
+
+Required values are checked by the module that needs them at load time (auth.service throws if \`SESSION_SECRET\` is missing), so a script such as the seeder can import \`env\` without needing every secret.
+
+*Source: \`docs/team/standards/code-base-api.md\` (2026-12-11) for the SecInsight rule; the example is \`mindspace-api\` itself.*`,
+        contentTh: `กฎ: มีแค่ \`src/config/\` ที่อ่าน \`process.env\` ส่วน Service UseCase และ middleware import ค่า config ที่มีชนิดแทน
+
+### ทำไม
+
+- **รายการเดียว** สิ่งที่แอปพึ่งพาจาก environment เห็นได้ในไฟล์เดียว เช็คลิสต์ตอน deploy ก็คือไฟล์นั้น
+- **ค่าเริ่มต้นเดียว** ค่าเริ่มต้น เช่นพอร์ต DB เขียนครั้งเดียว ไม่ซ้ำสามที่ที่อาจไม่ตรงกัน
+- **ทดสอบชั้นได้ง่าย** Service ที่ import ค่า config ทดสอบได้โดยเปลี่ยนค่านั้น ไม่ต้องแก้ global
+- **ล้มเร็ว** ค่าที่จำเป็นหายไปจะถูกจับตอนสร้าง config คือตอนเริ่มระบบ ไม่ใช่ใน request แรกที่ใช้
+
+### ความลับ
+
+ค่าจริงไม่อยู่ใน code ไฟล์ \`1pw.<environment>.env\` ที่ commit มีแค่การอ้าง \`op://...\` และ \`bun run env:dev\` ให้ 1Password เติม \`.env\` ในเครื่อง ห้าม log รหัสผ่าน token หรือ API key
+
+### แนวคิดเดียวกันใน API ของคอร์สนี้เอง
+
+repo \`mindspace-api\` ทำตามกฎนี้: \`src/config/env.ts\` เป็นไฟล์เดียวที่แตะ \`process.env\` และส่งออกอ็อบเจกต์ \`env\` (\`env.port\`, \`env.webOrigin\`, \`env.db.*\`, \`env.sessionSecret\`) ส่วน \`src/config/database.ts\`, \`src/services/auth.service.ts\` และ \`index.ts\` import จากมัน
+
+\`\`\`ts
+// src/config/env.ts -- ตัวอ่านเดียว
+export const env = {
+  port: Number(process.env.PORT ?? 8080),
+  sessionSecret: process.env.SESSION_SECRET,
+  // ...
+} as const;
+
+// ชั้นอื่นทั้งหมด
+import { env } from "../config/env";
+app.listen(env.port);
+\`\`\`
+
+ค่าที่จำเป็นตรวจโดยโมดูลที่ใช้ตอนโหลด (auth.service โยน error ถ้าไม่มี \`SESSION_SECRET\`) สคริปต์อย่าง seeder จึง import \`env\` ได้โดยไม่ต้องมีความลับทุกตัว
+
+*ที่มา: \`docs/team/standards/code-base-api.md\` (2026-12-11) สำหรับกฎของ SecInsight ส่วนตัวอย่างคือ \`mindspace-api\` เอง*`,
+      },
+      {
+        slug: "index-rules-for-queries",
+        titleEn: "Index Rules — Every Foreign Key, Every Hot Filter",
+        titleTh: "กฎ index — ทุก foreign key และทุกคอลัมน์ที่กรองบ่อย",
+        order: 36,
+        sectionEn: "Deep Dive: Sequelize",
+        sectionTh: "เจาะลึก: Sequelize",
+        contentEn: `Two rules from the backend standard, enforced by the person who writes the feature:
+
+1. **Every foreign key has an index.**
+2. **Any column used often in \`WHERE\`, \`JOIN\` or \`ORDER BY\` has an index too.**
+
+### Why foreign keys
+
+A join or a "delete the parent" check on an unindexed foreign key scans the whole child table. In \`cve_affected_configs\`, \`cve_references\` and \`organization_cve_matches\` (all keyed by \`cveId\`) that is the difference between a lookup and a table scan on every CVE page.
+
+### Where the index goes
+
+In the migration that adds the column, not in a later cleanup. The migration is the one place that is reviewed with the schema change.
+
+\`\`\`ts
+await queryInterface.addColumn("events", "organization_id", { type: DataTypes.INTEGER, allowNull: false });
+await queryInterface.addIndex("events", ["organization_id"]);
+\`\`\`
+
+### What not to do
+
+Do not index every column. Each index slows writes and takes space. Add the ones a real query uses. For *which* indexes help and why, the SQL Performance and Design course covers \`EXPLAIN\`, composite order and covering indexes; this lesson only records the SecInsight house rule.
+
+### Review question
+
+"This PR adds a column that is a foreign key or appears in a filter. Where is its index?"
+
+*Source: \`docs/team/standards/code-base-api.md\` (2026-12-11).*`,
+        contentTh: `สองกฎจากมาตรฐาน backend ผู้เขียน feature เป็นคนทำ:
+
+1. **foreign key ทุกตัวต้องมี index**
+2. **คอลัมน์ที่ใช้ใน \`WHERE\`, \`JOIN\` หรือ \`ORDER BY\` บ่อยต้องมี index ด้วย**
+
+### ทำไมต้อง foreign key
+
+join หรือการเช็คตอนลบ parent บน foreign key ที่ไม่มี index ต้องสแกนทั้งตารางลูก ใน \`cve_affected_configs\`, \`cve_references\` และ \`organization_cve_matches\` (ผูกด้วย \`cveId\` ทั้งหมด) ต่างกันระหว่างค้นหาตรง ๆ กับสแกนทั้งตารางทุกครั้งที่เปิดหน้า CVE
+
+### index ไปอยู่ตรงไหน
+
+ใน migration ที่เพิ่มคอลัมน์ ไม่ใช่ตามไปเก็บทีหลัง migration คือที่เดียวที่ถูกรีวิวพร้อมการเปลี่ยน schema
+
+\`\`\`ts
+await queryInterface.addColumn("events", "organization_id", { type: DataTypes.INTEGER, allowNull: false });
+await queryInterface.addIndex("events", ["organization_id"]);
+\`\`\`
+
+### สิ่งที่ไม่ควรทำ
+
+อย่าทำ index ทุกคอลัมน์ ทุก index ทำให้เขียนช้าลงและกินที่ เพิ่มเฉพาะที่ query จริงใช้ ส่วน index แบบไหนช่วยและเพราะอะไร คอร์ส SQL Performance and Design สอนเรื่อง \`EXPLAIN\` ลำดับ composite และ covering index บทนี้บันทึกแค่กฎของ SecInsight
+
+### คำถามตอนรีวิว
+
+"PR นี้เพิ่มคอลัมน์ที่เป็น foreign key หรืออยู่ในเงื่อนไขกรอง index ของมันอยู่ที่ไหน"
+
+*ที่มา: \`docs/team/standards/code-base-api.md\` (2026-12-11)*`,
       },
     ],
   };

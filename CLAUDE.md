@@ -51,6 +51,8 @@ Model → Database`, strictly in that order — a layer only calls the one direc
   `Note`, `Progress`, `LessonEmbedding`, `Search`, `Stats`, `Tag`, `Role`). Returns
   already-camelCased data, hiding
   column-naming/SQL details from everything above it.
+- `src/routes/index.ts` — `apiRouter`, the single place every `/api` router is mounted (`index.ts` mounts it once). Add new routers here.
+- `src/middlewares/{rateLimit,error}.middleware.ts` — the global/auth rate limiters and the catch-all error handler; `index.ts` only registers them.
 - `src/middlewares/auth.middleware.ts` — `requireAuth`/`optionalAuth` sit *between* route and
   controller (Express middleware, not one of the layers above), populating `req.user`.
 - `src/interfaces/*.interface.ts` — shared TypeScript contracts, one file per domain
@@ -144,7 +146,7 @@ Express uses to recognize an error handler. Controllers `next(err)` on failure (
 error thrown by a usecase, or a locally-constructed `BadRequestError` for malformed input);
 usecases and services throw rather than touching `res` directly.
 
-**Config**: `src/utils/constants.ts` centralizes the OpenRouter base URL and model names
+**Config**: `src/config/env.ts` is the only file that reads `process.env` (exports `env`; every other layer imports from it, never `process.env` directly — required values are checked by the module that needs them, e.g. `auth.service.ts` throws without `SESSION_SECRET`). `src/utils/constants.ts` centralizes the OpenRouter base URL and model names
 (embedding + chat) both `src/services/*` use; `OPENAI_API_KEY` is the env var name despite
 routing through OpenRouter, and `WEB_ORIGIN` (default `http://localhost:3000`) is the only
 origin CORS allows, matching the sibling `mindspace-web` (Nuxt) frontend that's the actual

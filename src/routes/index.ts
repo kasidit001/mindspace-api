@@ -1,0 +1,26 @@
+import { Router } from "express";
+import { authRateLimiter } from "../middlewares/rateLimit.middleware";
+import { authRouter } from "./auth";
+import { chatRouter } from "./chat";
+import { coursesRouter } from "./courses";
+import { dashboardRouter } from "./dashboard";
+import { drillsRouter } from "./drills";
+import { notesRouter } from "./notes";
+import { progressRouter } from "./progress";
+import { searchRouter } from "./search";
+import { statsRouter } from "./stats";
+
+/** Every /api route in one place; index.ts mounts this once. */
+export const apiRouter = Router();
+
+apiRouter.use("/auth/signup", authRateLimiter);
+apiRouter.use("/auth/login", authRateLimiter);
+apiRouter.use(authRouter);
+apiRouter.use(coursesRouter);
+apiRouter.use(chatRouter);
+apiRouter.use(progressRouter);
+apiRouter.use(notesRouter);
+apiRouter.use(statsRouter);
+apiRouter.use(searchRouter);
+apiRouter.use(dashboardRouter);
+apiRouter.use(drillsRouter);
