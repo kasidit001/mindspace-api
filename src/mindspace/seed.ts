@@ -65,6 +65,7 @@ const COURSE_TAGS: Record<string, string[]> = {
   "claude-agent-skills": ["Claude", "AI Agents"],
   "nuxt-for-vue-developers": ["Nuxt", "Vue"],
   "claude-code-agent-harness": ["Claude", "AI Agents"],
+  "inno-harness-factory": ["Claude", "AI Agents"],
   "sql-foundations": ["SQL", "Databases"],
   "sql-advanced-querying": ["SQL", "Databases"],
   "sql-performance-and-design": ["SQL", "Databases"],
