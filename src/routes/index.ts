@@ -15,6 +15,7 @@ export const apiRouter = Router();
 
 apiRouter.use("/auth/signup", authRateLimiter);
 apiRouter.use("/auth/login", authRateLimiter);
+apiRouter.use("/auth/google", authRateLimiter);
 apiRouter.use(authRouter);
 apiRouter.use(coursesRouter);
 apiRouter.use(chatRouter);

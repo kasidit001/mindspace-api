@@ -9,6 +9,14 @@ export function findByEmailWithRole(email: string) {
   return User.findOne({ where: { email }, include: [{ model: Role, as: "role" }] });
 }
 
+export function findByGoogleSubWithRole(googleSub: string) {
+  return User.findOne({ where: { googleSub }, include: [{ model: Role, as: "role" }] });
+}
+
+export function linkGoogleSub(user: User, googleSub: string) {
+  return user.update({ googleSub });
+}
+
 export function findByIdWithRole(id: string) {
   return User.findByPk(id, { include: [{ model: Role, as: "role" }] });
 }
