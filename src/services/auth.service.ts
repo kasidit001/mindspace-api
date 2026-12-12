@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { env } from "../config/env";
 
-const SESSION_SECRET = process.env.SESSION_SECRET;
+const SESSION_SECRET = env.sessionSecret;
 if (!SESSION_SECRET) {
   // Fail loudly rather than silently signing tokens with a guessable default —
   // an auth secret that's the same across every install is a real vulnerability,

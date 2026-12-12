@@ -1,6 +1,7 @@
 import { Sequelize } from "sequelize";
+import { env } from "./env";
 
-const { DATABASE_URL, DB_SSL } = process.env;
+const { url: DATABASE_URL, ssl: DB_SSL } = env.db;
 
 interface DbConnection {
   database: string;
@@ -28,11 +29,11 @@ function fromUrl(rawUrl: string): DbConnection {
 const connection: DbConnection = DATABASE_URL
   ? fromUrl(DATABASE_URL)
   : {
-      database: process.env.DB_NAME ?? "mindspace",
-      username: process.env.DB_USER ?? "mindspace",
-      password: process.env.DB_PASSWORD ?? "mindspace",
-      host: process.env.DB_HOST ?? "localhost",
-      port: Number(process.env.DB_PORT ?? "5434"),
+      database: env.db.name,
+      username: env.db.user,
+      password: env.db.password,
+      host: env.db.host,
+      port: env.db.port,
     };
 
 // TLS is on by default when connecting via DATABASE_URL (remote managed DB), off

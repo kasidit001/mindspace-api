@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { connectDB } from "../config/database";
+import { env } from "../config/env";
 import { syncModels, Course, Lesson } from "../models";
 import { embedAndStoreLesson } from "../services/embedding.service";
 import * as tagService from "../services/tag.service";
@@ -99,7 +100,7 @@ async function main() {
   await syncModels();
   await retireCourses();
 
-  const canEmbed = !!process.env.OPENAI_API_KEY;
+  const canEmbed = !!env.openaiApiKey;
   if (!canEmbed) {
     console.warn(
       "[seed] OPENAI_API_KEY not set — will seed courses/lessons but SKIP embedding generation."
