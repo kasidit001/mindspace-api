@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { signup as signupUseCase } from "../usecases/auth/SignUpUseCase";
 import { login as loginUseCase } from "../usecases/auth/AuthenticationUseCase";
+import { googleLogin as googleLoginUseCase } from "../usecases/auth/GoogleAuthenticationUseCase";
 import { BadRequestError } from "../utils/errors";
 
 export async function signup(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -38,6 +39,21 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
   try {
     const result = await loginUseCase({ email, password });
     res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function googleLogin(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const { idToken } = req.body ?? {};
+
+  if (typeof idToken !== "string" || !idToken) {
+    next(new BadRequestError("Body must include a non-empty 'idToken' string"));
+    return;
+  }
+
+  try {
+    res.json(await googleLoginUseCase({ idToken }));
   } catch (err) {
     next(err);
   }

@@ -9,7 +9,10 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
   // Never selected back to a client — see src/services/auth.service.ts (hash/verify)
   // and the AuthResult shape (src/interfaces/auth.interface.ts), built in
   // src/usecases/auth/{AuthenticationUseCase,SignUpUseCase}.ts, which strips this before responding.
-  declare passwordHash: string;
+  // Null for accounts created through Google sign-in (they have no password).
+  declare passwordHash: string | null;
+  // Google's stable account id (the ID token `sub`); null for password-only accounts.
+  declare googleSub: string | null;
   declare roleId: ForeignKey<Role["id"]>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
@@ -33,8 +36,14 @@ User.init(
     },
     passwordHash: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
       field: "password_hash",
+    },
+    googleSub: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      unique: true,
+      field: "google_sub",
     },
     roleId: {
       type: DataTypes.UUID,

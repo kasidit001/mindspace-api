@@ -11,6 +11,8 @@ export const env = {
   webOrigin: process.env.WEB_ORIGIN ?? "http://localhost:3000",
   sessionSecret: process.env.SESSION_SECRET,
   openaiApiKey: process.env.OPENAI_API_KEY,
+  // OAuth 2.0 Web client ID from Google Cloud Console. Not a secret; unset = Google sign-in disabled.
+  googleClientId: process.env.GOOGLE_CLIENT_ID,
   db: {
     url: process.env.DATABASE_URL,
     ssl: process.env.DB_SSL,
