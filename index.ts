@@ -1,26 +1,48 @@
 import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import { env } from "./src/config/env";
 import { connectDB } from "./src/config/database";
 import { syncModels } from "./src/models";
-import { coursesRouter } from "./src/routes/courses";
-import { chatRouter } from "./src/routes/chat";
+import { apiRouter } from "./src/routes";
+import { globalRateLimiter } from "./src/middlewares/rateLimit.middleware";
+import { errorHandler } from "./src/middlewares/error.middleware";
+
+// Catch anything that slips past Express's own error handling (e.g. errors thrown
+// outside a request, or in a callback that isn't awaited) so the process logs the
+// cause instead of dying silently or with an opaque crash.
+process.on("uncaughtException", (err) => {
+  console.error("[fatal] Uncaught exception:", err);
+});
+
+process.on("unhandledRejection", (reason) => {
+  console.error("[fatal] Unhandled rejection:", reason);
+});
 
 const app = express();
+// Security headers (OWASP A05 — Security Misconfiguration). CSP stays default:
+// this is a pure JSON API, there is no HTML response to protect with a custom one.
+app.use(helmet());
+// mindspace-web (Nuxt) runs on a different origin/port, so the browser needs
+// CORS headers to allow its cross-origin fetches.
+app.use(cors({ origin: env.webOrigin }));
 app.use(express.json());
+app.use(globalRateLimiter);
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/api", coursesRouter);
-app.use("/api", chatRouter);
+app.use("/api", apiRouter);
 
-const PORT = Number(process.env.PORT ?? 8080);
+// Registered last, after all routes.
+app.use(errorHandler);
 
 async function main() {
   await connectDB();
   await syncModels();
-  app.listen(PORT, () => {
-    console.log(`[server] Listening on http://localhost:${PORT}`);
+  app.listen(env.port, () => {
+    console.log(`[server] Listening on http://localhost:${env.port}`);
   });
 }
 

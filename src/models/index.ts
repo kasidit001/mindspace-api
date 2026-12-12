@@ -1,10 +1,16 @@
 import sequelize from "../config/database";
-import { EMBEDDING_DIM } from "../config/constants";
+import { EMBEDDING_DIM } from "../utils/constants";
 import { Course } from "./Course";
 import { Lesson } from "./Lesson";
 import { LessonEmbedding } from "./LessonEmbedding";
+import { Progress } from "./Progress";
+import { Note } from "./Note";
+import { Role, ROLE_NAMES } from "./Role";
+import { User } from "./User";
+import { Tag } from "./Tag";
+import { CourseTag } from "./CourseTag";
 
-export { Course, Lesson, LessonEmbedding };
+export { Course, Lesson, LessonEmbedding, Progress, Note, Role, User, Tag, CourseTag };
 
 /**
  * Adds the pgvector `embedding` column + an HNSW cosine index to lesson_embeddings.
@@ -21,8 +27,18 @@ async function ensureVectorColumn(): Promise<void> {
   );
 }
 
+/** Ensures the fixed role rows (SYSTEM_ADMIN, USER) exist — idempotent, safe to re-run. */
+async function ensureRoles(): Promise<void> {
+  for (const name of ROLE_NAMES) {
+    await Role.findOrCreate({ where: { name } });
+  }
+}
+
 export async function syncModels(): Promise<void> {
   await sequelize.sync();
   await ensureVectorColumn();
-  console.log("[db] Models synced (courses, lessons, lesson_embeddings).");
+  await ensureRoles();
+  console.log(
+    "[db] Models synced (courses, lessons, lesson_embeddings, user_progress, notes, roles, users, tags, course_tags)."
+  );
 }
