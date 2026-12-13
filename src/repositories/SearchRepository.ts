@@ -10,7 +10,7 @@ import type { SearchResultRow } from "../interfaces/search.interface";
  */
 export async function searchLessons(q: string, viewer: Viewer): Promise<SearchResultRow[]> {
   const rows = await sequelize.query<{
-    id: string;
+    id: number;
     title: string;
     slug: string;
     course_title: string;

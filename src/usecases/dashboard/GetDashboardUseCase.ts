@@ -164,13 +164,13 @@ function getBadges(ctx: BadgeContext): { recentBadge: DashboardBadge | null; nex
   return { recentBadge, nextBadge };
 }
 
-export async function getDashboard(userId: string, role: string): Promise<DashboardResponse> {
+export async function getDashboard(userId: number, role: string): Promise<DashboardResponse> {
   const [courses, progress] = await Promise.all([
     courseService.listCourses(viewerFrom({ id: userId, role }), false) as unknown as Promise<CourseWithLessons[]>,
     progressService.listProgress(userId) as unknown as Promise<ProgressWithLessonId[]>,
   ]);
 
-  const completedAtByLessonId = new Map<string, Date>();
+  const completedAtByLessonId = new Map<number, Date>();
   for (const row of progress) {
     completedAtByLessonId.set(row.lessonId, row.completedAt);
   }

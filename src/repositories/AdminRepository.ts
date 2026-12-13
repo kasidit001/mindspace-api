@@ -8,7 +8,7 @@ export async function listUsersWithAccess(): Promise<AdminUserRow[]> {
     User.findAll({ include: [{ model: Role, as: "role" }], order: [["createdAt", "ASC"]] }),
     UserCourseAccess.findAll({ attributes: ["userId", "courseId"] }),
   ]);
-  const byUser = new Map<string, string[]>();
+  const byUser = new Map<number, number[]>();
   for (const row of access) {
     byUser.set(row.userId, [...(byUser.get(row.userId) ?? []), row.courseId]);
   }
@@ -26,7 +26,7 @@ export async function listUsersWithAccess(): Promise<AdminUserRow[]> {
 
 export async function listCoursesWithCounts(): Promise<AdminCourseRow[]> {
   const rows = await sequelize.query<{
-    id: string;
+    id: number;
     title: string;
     slug: string;
     description_en: string | null;
@@ -80,7 +80,7 @@ export async function getOverview(): Promise<{ [K in keyof AdminOverview]: numbe
   };
 }
 
-export function findUserById(id: string) {
+export function findUserById(id: number) {
   return User.findByPk(id, { include: [{ model: Role, as: "role" }] });
 }
 
@@ -88,17 +88,17 @@ export function countAdmins(): Promise<number> {
   return User.count({ include: [{ model: Role, as: "role", where: { name: "SYSTEM_ADMIN" } }] });
 }
 
-export function findCourseById(id: string) {
+export function findCourseById(id: number) {
   return Course.findByPk(id);
 }
 
-export async function countExistingCourses(ids: string[]): Promise<number> {
+export async function countExistingCourses(ids: number[]): Promise<number> {
   if (ids.length === 0) return 0;
   return Course.count({ where: { id: ids } });
 }
 
 /** Replaces a user's course assignments with exactly `courseIds` (one transaction). */
-export async function replaceUserCourses(userId: string, courseIds: string[]): Promise<void> {
+export async function replaceUserCourses(userId: number, courseIds: number[]): Promise<void> {
   await sequelize.transaction(async (transaction) => {
     await UserCourseAccess.destroy({ where: { userId }, transaction });
     if (courseIds.length > 0) {

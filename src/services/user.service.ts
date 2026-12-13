@@ -17,7 +17,7 @@ export function linkGoogleSub(user: Parameters<typeof userRepository.linkGoogleS
   return userRepository.linkGoogleSub(user, googleSub);
 }
 
-export function findByIdWithRole(id: string) {
+export function findByIdWithRole(id: number) {
   return userRepository.findByIdWithRole(id);
 }
 

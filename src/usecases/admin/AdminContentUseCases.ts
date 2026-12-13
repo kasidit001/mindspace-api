@@ -21,7 +21,7 @@ function pickSlug(explicit: string | undefined, fallbackFrom: string): string {
   return slug;
 }
 
-async function courseRow(id: string): Promise<AdminCourseRow> {
+async function courseRow(id: number): Promise<AdminCourseRow> {
   const row = (await adminService.listCourses()).find((c) => c.id === id);
   if (!row) throw new NotFoundError("Course not found");
   return row;
@@ -43,7 +43,7 @@ export async function createCourse(input: AdminCourseInput): Promise<AdminCourse
   return courseRow(course.id);
 }
 
-export async function updateCourse(id: string, input: AdminCourseInput): Promise<AdminCourseRow> {
+export async function updateCourse(id: number, input: AdminCourseInput): Promise<AdminCourseRow> {
   const course = await adminService.findCourseById(id);
   if (!course) throw new NotFoundError("Course not found");
 
@@ -62,24 +62,24 @@ export async function updateCourse(id: string, input: AdminCourseInput): Promise
   return courseRow(id);
 }
 
-export async function deleteCourse(id: string): Promise<void> {
+export async function deleteCourse(id: number): Promise<void> {
   if (!(await adminService.findCourseById(id))) throw new NotFoundError("Course not found");
   await contentService.deleteCourse(id);
 }
 
 // ---- lessons -------------------------------------------------------------------------
 
-export function listLessons(courseId?: string): Promise<AdminLessonRow[]> {
+export function listLessons(courseId?: number): Promise<AdminLessonRow[]> {
   return contentService.listLessons({ courseId });
 }
 
-export async function getLesson(id: string): Promise<AdminLessonDetail> {
+export async function getLesson(id: number): Promise<AdminLessonDetail> {
   const lesson = await contentService.getLessonDetail(id);
   if (!lesson) throw new NotFoundError("Lesson not found");
   return lesson;
 }
 
-export async function createLesson(courseId: string, input: AdminLessonInput): Promise<AdminLessonDetail> {
+export async function createLesson(courseId: number, input: AdminLessonInput): Promise<AdminLessonDetail> {
   if (!(await adminService.findCourseById(courseId))) throw new NotFoundError("Course not found");
   const titleEn = input.titleEn!.trim();
   const slug = pickSlug(input.slug, titleEn);
@@ -102,7 +102,7 @@ export async function createLesson(courseId: string, input: AdminLessonInput): P
   return getLesson(lesson.id);
 }
 
-export async function updateLesson(id: string, input: AdminLessonInput): Promise<AdminLessonDetail> {
+export async function updateLesson(id: number, input: AdminLessonInput): Promise<AdminLessonDetail> {
   const lesson = await contentService.findLessonById(id);
   if (!lesson) throw new NotFoundError("Lesson not found");
 
@@ -127,12 +127,12 @@ export async function updateLesson(id: string, input: AdminLessonInput): Promise
   return getLesson(id);
 }
 
-export async function deleteLesson(id: string): Promise<void> {
+export async function deleteLesson(id: number): Promise<void> {
   if (!(await contentService.findLessonById(id))) throw new NotFoundError("Lesson not found");
   await contentService.deleteLesson(id);
 }
 
-export async function reorderLessons(courseId: string, ids: string[]): Promise<AdminLessonRow[]> {
+export async function reorderLessons(courseId: number, ids: number[]): Promise<AdminLessonRow[]> {
   const unique = [...new Set(ids)];
   if (unique.length !== ids.length || (await contentService.countLessonsInCourse(courseId, unique)) !== unique.length) {
     throw new BadRequestError("'ids' must list lessons of this course, each once");
@@ -205,7 +205,7 @@ function cleanLab(raw: unknown, index: number): LessonLab {
   return lab;
 }
 
-export async function setLabs(id: string, labs: unknown[]): Promise<AdminLessonDetail> {
+export async function setLabs(id: number, labs: unknown[]): Promise<AdminLessonDetail> {
   const lesson = await contentService.findLessonById(id);
   if (!lesson) throw new NotFoundError("Lesson not found");
   const cleaned = labs.map(cleanLab);

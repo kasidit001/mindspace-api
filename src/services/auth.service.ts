@@ -20,14 +20,14 @@ function base64url(input: Buffer | string): string {
  * base64url payload + an HMAC-SHA256 signature) sized for this API's needs.
  * Avoids pulling in a JWT library for a single first-party client.
  */
-export function signToken(userId: string): string {
+export function signToken(userId: number): string {
   const payload = JSON.stringify({ sub: userId, exp: Date.now() + TOKEN_TTL_SECONDS * 1000 });
   const encodedPayload = base64url(payload);
   const signature = createHmac("sha256", SESSION_SECRET!).update(encodedPayload).digest("base64url");
   return `${encodedPayload}.${signature}`;
 }
 
-export function verifyToken(token: string): { userId: string } | null {
+export function verifyToken(token: string): { userId: number } | null {
   const [encodedPayload, signature] = token.split(".");
   if (!encodedPayload || !signature) return null;
 
@@ -38,7 +38,7 @@ export function verifyToken(token: string): { userId: string } | null {
 
   try {
     const payload = JSON.parse(Buffer.from(encodedPayload, "base64url").toString("utf8"));
-    if (typeof payload.sub !== "string" || typeof payload.exp !== "number") return null;
+    if (typeof payload.sub !== "number" || typeof payload.exp !== "number") return null;
     if (Date.now() > payload.exp) return null;
     return { userId: payload.sub };
   } catch {

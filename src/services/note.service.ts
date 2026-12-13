@@ -5,6 +5,6 @@ export function createNote(data: CreateNoteData) {
   return noteRepository.create(data);
 }
 
-export function listNotes(userId: string, lessonId?: string) {
+export function listNotes(userId: number, lessonId?: number) {
   return noteRepository.findAllByUser(userId, lessonId);
 }

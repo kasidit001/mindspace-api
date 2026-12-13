@@ -67,7 +67,7 @@ export async function createMenu(input: AdminMenuInput): Promise<AdminMenuRow> {
   return toRow(item);
 }
 
-export async function updateMenu(id: string, input: AdminMenuInput): Promise<AdminMenuRow> {
+export async function updateMenu(id: number, input: AdminMenuInput): Promise<AdminMenuRow> {
   validate(input);
   const item = await menuService.findById(id);
   if (!item) throw new NotFoundError("Menu item not found");
@@ -90,14 +90,14 @@ export async function updateMenu(id: string, input: AdminMenuInput): Promise<Adm
   return toRow(item);
 }
 
-export async function deleteMenu(id: string): Promise<void> {
+export async function deleteMenu(id: number): Promise<void> {
   const item = await menuService.findById(id);
   if (!item) throw new NotFoundError("Menu item not found");
   if (item.isSystem) throw new ForbiddenError("Built-in items can be hidden but not deleted");
   await item.destroy();
 }
 
-export async function reorderMenus(ids: string[]): Promise<AdminMenuRow[]> {
+export async function reorderMenus(ids: number[]): Promise<AdminMenuRow[]> {
   if (new Set(ids).size !== ids.length) throw new BadRequestError("'ids' must list each item once");
   await menuService.setOrder(ids);
   return listMenus();

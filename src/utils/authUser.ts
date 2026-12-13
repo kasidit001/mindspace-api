@@ -1,7 +1,7 @@
 import { permissionsFor, type Permission } from "./permissions";
 
 export interface AuthUser {
-  id: string;
+  id: number;
   name: string;
   email: string;
   role: string;
@@ -10,7 +10,7 @@ export interface AuthUser {
 }
 
 interface UserWithRole {
-  id: string;
+  id: number;
   name: string;
   email: string;
   role?: { name: string; permissions: string[] } | null;

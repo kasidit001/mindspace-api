@@ -10,7 +10,7 @@ import { User } from "./User";
  * it is published). See src/utils/courseAccess.ts for the SQL that enforces this.
  */
 export class UserCourseAccess extends Model<InferAttributes<UserCourseAccess>, InferCreationAttributes<UserCourseAccess>> {
-  declare id: CreationOptional<string>;
+  declare id: CreationOptional<number>;
   declare userId: ForeignKey<User["id"]>;
   declare courseId: ForeignKey<Course["id"]>;
   declare createdAt: CreationOptional<Date>;
@@ -19,9 +19,9 @@ export class UserCourseAccess extends Model<InferAttributes<UserCourseAccess>, I
 
 UserCourseAccess.init(
   {
-    id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
-    userId: { type: DataTypes.UUID, allowNull: false, field: "user_id" },
-    courseId: { type: DataTypes.UUID, allowNull: false, field: "course_id" },
+    id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+    userId: { type: DataTypes.INTEGER, allowNull: false, field: "user_id" },
+    courseId: { type: DataTypes.INTEGER, allowNull: false, field: "course_id" },
     createdAt: DataTypes.DATE,
     updatedAt: DataTypes.DATE,
   },

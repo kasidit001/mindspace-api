@@ -36,7 +36,7 @@ export interface LessonLab {
 }
 
 export class Lesson extends Model<InferAttributes<Lesson>, InferCreationAttributes<Lesson>> {
-  declare id: CreationOptional<string>;
+  declare id: CreationOptional<number>;
   declare courseId: ForeignKey<Course["id"]>;
   // English is required (the RAG chat/embeddings pipeline and full-text search — see
   // embeddings.ts and routes/search.ts — only read the *_en columns for now). Thai is
@@ -64,12 +64,12 @@ export class Lesson extends Model<InferAttributes<Lesson>, InferCreationAttribut
 Lesson.init(
   {
     id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
       primaryKey: true,
     },
     courseId: {
-      type: DataTypes.UUID,
+      type: DataTypes.INTEGER,
       allowNull: false,
       field: "course_id",
     },

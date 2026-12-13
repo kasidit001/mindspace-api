@@ -10,7 +10,7 @@ export const MENU_AREAS: readonly MenuArea[] = ["main", "admin"];
  * means everyone. The built-in items are seeded and flagged `isSystem`.
  */
 export class MenuItem extends Model<InferAttributes<MenuItem>, InferCreationAttributes<MenuItem>> {
-  declare id: CreationOptional<string>;
+  declare id: CreationOptional<number>;
   declare key: string;
   declare area: MenuArea;
   declare labelEn: string;
@@ -27,7 +27,7 @@ export class MenuItem extends Model<InferAttributes<MenuItem>, InferCreationAttr
 
 MenuItem.init(
   {
-    id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
+    id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
     key: { type: DataTypes.STRING, allowNull: false, unique: true },
     area: { type: DataTypes.STRING, allowNull: false },
     labelEn: { type: DataTypes.STRING, allowNull: false, field: "label_en" },

@@ -45,7 +45,7 @@ async function requireRole(actor: AuthedUser, name: string) {
   return role;
 }
 
-async function findRow(id: string): Promise<AdminUserRow> {
+async function findRow(id: number): Promise<AdminUserRow> {
   const row = (await adminService.listUsers()).find((u) => u.id === id);
   if (!row) throw new NotFoundError("User not found");
   return row;
@@ -68,7 +68,7 @@ export async function createUser(actor: AuthedUser, input: AdminCreateUserInput)
   return findRow(user.id);
 }
 
-export async function updateUser(actor: AuthedUser, id: string, input: AdminUpdateUserInput): Promise<AdminUserRow> {
+export async function updateUser(actor: AuthedUser, id: number, input: AdminUpdateUserInput): Promise<AdminUserRow> {
   const user = await adminService.findUserById(id);
   if (!user) throw new NotFoundError("User not found");
   await assertCanManage(actor, user as unknown as { role: { name: string; permissions: string[] } });
@@ -93,7 +93,7 @@ export async function updateUser(actor: AuthedUser, id: string, input: AdminUpda
   return findRow(id);
 }
 
-export async function setUserCourses(actor: AuthedUser, id: string, courseIds: string[]): Promise<AdminUserRow> {
+export async function setUserCourses(actor: AuthedUser, id: number, courseIds: number[]): Promise<AdminUserRow> {
   const user = await adminService.findUserById(id);
   if (!user) throw new NotFoundError("User not found");
   await assertCanManage(actor, user as unknown as { role: { name: string; permissions: string[] } });

@@ -14,7 +14,7 @@ export function create(data: CreateTagData) {
 }
 
 /** Idempotent: attaching a tag a course already has is a no-op, not a duplicate row. */
-export async function attachToCourse(courseId: string, tagId: string): Promise<void> {
+export async function attachToCourse(courseId: number, tagId: number): Promise<void> {
   const course = await Course.findByPk(courseId);
   if (!course) return;
   await course.addTag(tagId);

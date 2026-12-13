@@ -1,5 +1,5 @@
 export interface AdminUserRow {
-  id: string;
+  id: number;
   name: string;
   email: string;
   role: string;
@@ -7,11 +7,11 @@ export interface AdminUserRow {
   hasGoogle: boolean;
   createdAt: Date;
   /** Courses this user is explicitly assigned to (see user_course_access). */
-  courseIds: string[];
+  courseIds: number[];
 }
 
 export interface AdminCourseRow {
-  id: string;
+  id: number;
   title: string;
   slug: string;
   descriptionEn: string | null;
@@ -72,8 +72,8 @@ export interface AdminCourseInput {
 }
 
 export interface AdminLessonRow {
-  id: string;
-  courseId: string;
+  id: number;
+  courseId: number;
   courseTitle: string;
   titleEn: string;
   titleTh: string | null;
@@ -103,7 +103,7 @@ export interface AdminLessonInput {
 }
 
 export interface AdminMenuRow {
-  id: string;
+  id: number;
   key: string;
   area: string;
   labelEn: string;

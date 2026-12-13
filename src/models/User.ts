@@ -3,7 +3,7 @@ import sequelize from "../config/database";
 import { Role } from "./Role";
 
 export class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
-  declare id: CreationOptional<string>;
+  declare id: CreationOptional<number>;
   declare name: string;
   declare email: string;
   // Never selected back to a client — see src/services/auth.service.ts (hash/verify)
@@ -21,8 +21,8 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
 User.init(
   {
     id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
       primaryKey: true,
     },
     name: {
@@ -46,7 +46,7 @@ User.init(
       field: "google_sub",
     },
     roleId: {
-      type: DataTypes.UUID,
+      type: DataTypes.INTEGER,
       allowNull: false,
       field: "role_id",
     },
