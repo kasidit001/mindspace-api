@@ -93,6 +93,23 @@ export async function updateUser(actor: AuthedUser, id: number, input: AdminUpda
   return findRow(id);
 }
 
+/**
+ * Deletes an account and everything tied to it (progress, notes, course assignments).
+ * You cannot delete yourself, and the last SYSTEM_ADMIN cannot be removed, so the system
+ * always keeps someone who can administer it.
+ */
+export async function deleteUser(actor: AuthedUser, id: number): Promise<void> {
+  const user = await adminService.findUserById(id);
+  if (!user) throw new NotFoundError("User not found");
+  if (id === actor.id) throw new ForbiddenError("You cannot delete your own account");
+  await assertCanManage(actor, user as unknown as { role: { name: string; permissions: string[] } });
+  const roleName = (user as unknown as { role: { name: string } }).role.name;
+  if (roleName === SYSTEM_ADMIN && (await adminService.countAdmins()) <= 1) {
+    throw new ConflictError("At least one SYSTEM_ADMIN must remain");
+  }
+  await adminService.deleteUser(id);
+}
+
 export async function setUserCourses(actor: AuthedUser, id: number, courseIds: number[]): Promise<AdminUserRow> {
   const user = await adminService.findUserById(id);
   if (!user) throw new NotFoundError("User not found");

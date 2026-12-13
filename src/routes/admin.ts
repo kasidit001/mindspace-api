@@ -22,6 +22,7 @@ adminRouter.get("/admin/overview", anyAdmin, c.overview);
 adminRouter.get("/admin/users", users, c.listUsers);
 adminRouter.post("/admin/users", users, c.createUser);
 adminRouter.patch("/admin/users/:id", users, c.updateUser);
+adminRouter.delete("/admin/users/:id", users, c.deleteUser);
 // Replaces the user's course assignments. A course with at least one assignment becomes
 // restricted to the assigned users (and SYSTEM_ADMIN).
 adminRouter.put("/admin/users/:id/courses", users, c.setUserCourses);

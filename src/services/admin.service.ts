@@ -7,6 +7,7 @@ export const listUsers = adminRepository.listUsersWithAccess;
 export const listCourses = adminRepository.listCoursesWithCounts;
 export const getOverview = adminRepository.getOverview;
 export const findUserById = adminRepository.findUserById;
+export const deleteUser = adminRepository.deleteUser;
 export const countAdmins = adminRepository.countAdmins;
 export const findCourseById = adminRepository.findCourseById;
 export const countExistingCourses = adminRepository.countExistingCourses;

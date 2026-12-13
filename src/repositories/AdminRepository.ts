@@ -84,6 +84,11 @@ export function findUserById(id: number) {
   return User.findByPk(id, { include: [{ model: Role, as: "role" }] });
 }
 
+/** Removes the user; progress, notes and course assignments go with them (ON DELETE CASCADE). */
+export async function deleteUser(id: number): Promise<void> {
+  await User.destroy({ where: { id } });
+}
+
 export function countAdmins(): Promise<number> {
   return User.count({ include: [{ model: Role, as: "role", where: { name: "SYSTEM_ADMIN" } }] });
 }

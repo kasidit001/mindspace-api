@@ -75,6 +75,11 @@ export const updateUser = wrap(async (req, res) => {
   res.json(await admin.updateUser(req.user!, idParam(req), { name, role, password }));
 });
 
+export const deleteUser = wrap(async (req, res) => {
+  await admin.deleteUser(req.user!, idParam(req));
+  res.status(204).end();
+});
+
 export const setUserCourses = wrap(async (req, res) => {
   const { courseIds } = req.body ?? {};
   if (!Array.isArray(courseIds) || !courseIds.every(isId)) {
