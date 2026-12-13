@@ -3284,6 +3284,496 @@ function ruleStatus(rule: string): string {
           },
         ],
       },
+      {
+        slug: "structure-and-rules-reference-page",
+        titleEn: "SecInsight API Structure Reference",
+        titleTh: "หน้าอ้างอิงโครงสร้าง SecInsight API",
+        order: 38,
+        sectionEn: "Standards Lab",
+        sectionTh: "แล็บมาตรฐาน",
+        contentEn: `# โครงสร้างและกฎของ SecInsight API
+
+*✿ SecInsight API · Backend ✿*
+
+code แบ่งเป็นชั้น เรียกลงล่างได้ทางเดียว ข้อมูลจากภายนอกตรวจด้วย Zod (ส่วนใหญ่ที่ Controller) งานธุรกิจอยู่ใน UseCase และมีแค่ Repository ที่แตะฐานข้อมูล
+
+Bun · TypeScript · Express 5 · Sequelize 6 · MySQL 2 ฐาน · Zod 4 · ตรวจล่าสุด 2026-12-11
+
+## 1. 7 ขั้นของ request หนึ่งครั้ง
+
+*หน้าที่: ตามเอกสาร · จำนวนไฟล์: นับจาก code*
+
+request ไหลจากบนลงล่าง แต่ละชั้นคุยได้แค่กับชั้นที่ติดกัน ชั้นล่างไม่เรียกย้อนขึ้นบน
+
+### 1. Routes · 22 ไฟล์ · \`src/routes/\`
+
+- **ทำ** กำหนด URL กับ HTTP method แล้วผูกเข้ากับ method ของ Controller ติดตัวกั้นสิทธิ์ที่จุดต่อเส้นทาง
+
+### 2. Controller · 22 ไฟล์ · \`src/controllers/\`
+
+- **ทำ** แกะค่าจาก \`req.body\` \`req.query\` \`req.params\` ทีละ field ตรวจข้อมูลที่มาจากภายนอกด้วย Zod แล้วส่ง \`payload.data\` ให้ UseCase
+- **ห้าม** มี business logic เรียก Repository หรือสร้าง error response เอง ให้ใช้ \`try/catch\` แล้วส่งต่อด้วย \`next(error)\`
+
+### 3. UseCase · 155 ไฟล์ · \`src/usecases/\`
+
+- **ทำ** งานธุรกิจ 1 อย่างต่อ 1 ไฟล์ ตัดข้อมูลของผู้เรียก เช่น \`actorId\` ออกก่อนส่งต่อ เรียก Service และตรวจว่าผู้เรียกมีสิทธิ์กับข้อมูลชิ้นนั้น
+- **ห้าม** แตะฐานข้อมูลโดยตรง หรือรู้เรื่อง HTTP
+
+### 4. Service · 43 ไฟล์ · \`src/services/\`
+
+- **ทำ** ฟังก์ชันที่ใช้ซ้ำได้ของแต่ละเรื่อง รับ \`T*Payload\` ของตัวเอง ไม่รับชนิดข้อมูลของ HTTP
+- **ห้าม** ประสานงานหลายขั้นที่ซับซ้อน งานนั้นเป็นของ UseCase
+
+### 5. Repository · 41 ไฟล์ · \`src/repositories/\`
+
+- **ทำ** อ่านและเขียนฐานข้อมูลทั้งหมด เป็นชั้นเดียวที่ใช้ Sequelize บันทึกคำสั่งที่ยิงด้วย \`Logger.debug\`
+- **ห้าม** มี business logic
+
+### 6. Model · 44 ไฟล์ · \`src/models/\`
+
+- **ทำ** นิยามตาราง คอลัมน์ และความสัมพันธ์ระหว่างตาราง
+- **ห้าม** มี business logic
+
+### 7. Database · MySQL 2 ฐาน
+
+- **มี** \`secinsight\` เก็บข้อมูลของแอป และ \`misp\` เก็บข้อมูลจาก MISP ซึ่งส่วนใหญ่อ่านอย่างเดียว
+
+## แผนผังต้นไม้ของ 7 ชั้น
+
+*หน้าที่: ตามเอกสาร · Zod และจำนวนไฟล์: นับจาก code*
+
+กดที่ชื่อชั้นเพื่อพับหรือกางกิ่งของชั้นนั้น แต่ละชั้นมี 4 ใบ: ทำ ห้าม ส่งต่อ และ Zod
+
+- **request หนึ่งครั้ง · ไหลลง ↓ ผลย้อนกลับขึ้น ↑**
+  - **1. Routes** \`src/routes/\` · 22 ไฟล์
+    - **ทำ** กำหนด URL กับ HTTP method แล้วผูกเข้ากับ method ของ Controller ติดตัวกั้นสิทธิ์ที่จุดต่อเส้นทาง
+    - **ห้าม** มี business logic
+    - **ส่งต่อ** HTTP request ให้ Controller
+    - **Zod** ตัวกั้น (middleware) บางตัวอ่าน \`req.body\` เองแล้วตรวจด้วย Zod เช่น \`forgotPasswordEmailRateLimit\`
+  - **2. Controller** \`src/controllers/\` · 22 ไฟล์
+    - **ทำ** แกะค่าจาก \`req.body\` \`req.query\` \`req.params\` ทีละ field แล้วส่ง \`payload.data\` ให้ UseCase
+    - **ห้าม** มี business logic · เรียก Repository · สร้าง error response เอง (ใช้ \`try/catch\` แล้ว \`next(error)\`)
+    - **ส่งต่อ** \`T*Request\` ที่ผ่านการตรวจแล้ว
+    - **Zod** ตรวจข้อมูลที่มาจากภายนอก (\`parse\`/\`safeParse\` 146 จุด) ได้ \`T*Request\` ออกมา
+  - **3. UseCase** \`src/usecases/\` · 155 ไฟล์
+    - **ทำ** งานธุรกิจ 1 อย่างต่อ 1 ไฟล์ · ตัดข้อมูลผู้เรียก (\`actorId\`) ออกก่อนส่งต่อ · เรียก Service · ตรวจสิทธิ์กับข้อมูลชิ้นนั้น
+    - **ห้าม** แตะฐานข้อมูลโดยตรง · รู้เรื่อง HTTP
+    - **ส่งต่อ** \`T*Payload\` ของ Service
+    - **Zod** ไม่ตรวจซ้ำ ข้อมูลที่รับมาเป็น \`T*Request\` ที่ตรวจแล้ว
+  - **4. Service** \`src/services/\` · 43 ไฟล์
+    - **ทำ** ฟังก์ชันที่ใช้ซ้ำได้ของแต่ละเรื่อง รับ \`T*Payload\` ของตัวเอง แล้วเรียก Repository
+    - **ห้าม** ประสานงานหลายขั้นที่ซับซ้อน (งานของ UseCase) · รับชนิดข้อมูลของ HTTP
+    - **ส่งต่อ** \`T*Payload\` ของ Repository
+    - **Zod** ปกติไม่ตรวจ แต่ 2 จุดตรวจค่าก่อนใช้: \`CveService\` (ค่า \`days\`) และ \`CveTrendDailyService\` (ค่า window ของแต่ละแถว)
+  - **5. Repository** \`src/repositories/\` · 41 ไฟล์
+    - **ทำ** อ่านและเขียนฐานข้อมูลทั้งหมด เป็นชั้นเดียวที่ใช้ Sequelize · บันทึกคำสั่งที่ยิงด้วย \`Logger.debug\`
+    - **ห้าม** มี business logic
+    - **ส่งต่อ** query ผ่าน Model
+    - **Zod** ไม่ตรวจ ใช้ \`T*Payload\` ที่เป็น \`type\` ธรรมดา
+  - **6. Model** \`src/models/\` · 44 ไฟล์
+    - **ทำ** นิยามตาราง คอลัมน์ และความสัมพันธ์ระหว่างตาราง ชื่อไฟล์เป็นชื่อ entity เช่น \`Event.ts\`
+    - **ห้าม** มี business logic
+    - **Zod** นิยามรูปร่างข้อมูลของโมเดลใน \`src/schema/models/\` (42 ไฟล์)
+  - **7. Database** \`MySQL 2 ฐาน\` · secinsight · misp
+    - **มี** \`secinsight\` เก็บข้อมูลของแอป · \`misp\` เก็บข้อมูลจาก MISP ส่วนใหญ่อ่านอย่างเดียว
+    - **เข้าถึง** ผ่าน Repository ทาง Model เท่านั้น
+
+## 2. ชนิดข้อมูลเปลี่ยนทุกครั้งที่ข้ามชั้น
+
+*ตรวจกับ code แล้ว*
+
+แต่ละรอยต่อมีชนิดข้อมูลของตัวเอง ห้ามใช้ร่วมกัน เพราะรูปร่างที่เหมือนกันวันนี้จะต่างกันในวันหน้า Zod ใช้ตรวจข้อมูลที่มาจากภายนอก ส่วนข้อมูลที่ส่งกันเองภายในใช้ \`type\` ธรรมดาและไม่ตรวจซ้ำ
+
+| รอยต่อ | ชนิด | สร้างด้วย | อยู่ที่ |
+| --- | --- | --- | --- |
+| Controller → UseCase | \`T*Request\` | Zod จาก \`S*Request\` | \`src/schema/requests/<domain>/\` |
+| UseCase → Service | \`T*Payload\` | \`type\` ธรรมดา ไม่ใช้ Zod | \`src/schema/payloads/services/\` |
+| Service → Repository | \`T*Payload\` | \`type\` ธรรมดา ไม่ใช้ Zod | \`src/schema/payloads/repositories/\` |
+| ผลลัพธ์ที่ส่งกลับ | \`I*Response\` | \`interface\` | \`src/interfaces/<domain>/\` |
+
+ไฟล์ payload ยังขึ้นต้นด้วย \`S\` เช่น \`SEventServicePayload.ts\` แต่ข้างในมีแค่ \`T*\` ไฟล์ payload 83 ไฟล์ไม่มีไฟล์ใด import Zod
+
+## 3. แผนที่โฟลเดอร์ใน \`src/\`
+
+*ตรวจกับ code แล้ว*
+
+- \`routes/\` — \`health\` \`public\` และ \`v1/\` ที่รวมเส้นทางมีเลขรุ่นทั้งหมด
+- \`schema/\` — ชนิดข้อมูลขาเข้า \`requests/\` และของแต่ละชั้น \`payloads/\`
+- \`interfaces/\` — รูปร่างของผลลัพธ์ที่ส่งกลับ แยกตามเรื่อง
+- \`middleware/\` — ตัวกั้น 7 ไฟล์: ตรวจตัวตนและบทบาท หัวข้อ cache งานตามเวลา จำกัดความถี่ reCAPTCHA log และตัวจัดการ error
+- \`cron/\` — จุดเริ่มของงานตามเวลา 7 งาน
+- \`helper/<domain>/\` — ฟังก์ชันธุรกิจล้วน ไม่อ่านไม่เขียนอะไร เรียกได้จาก Service เท่านั้น
+- \`utils/\` — เครื่องมือกลางที่ไม่ผูกกับธุรกิจ และ \`constants.ts\`
+- \`config/\` — จุดเดียวที่อ่านค่าตั้งจากสภาพแวดล้อม ห้ามใช้ \`process.env\` ใน Service UseCase หรือ middleware
+- \`infrastructure/\` — การเชื่อมต่อออกนอก เช่นฐานข้อมูล และการเปิด server
+- \`errors/\` — ชนิด error ทั้งหมด สืบจาก \`AppError\`
+- \`abstracts/\` — คลาสแม่ของ Controller UseCase และ Service
+- \`sequelize/\` — ไฟล์ปรับโครงสร้างฐานข้อมูลและข้อมูลตั้งต้น แยกตามฐาน
+
+## 4. กฎตั้งชื่อ
+
+*ตรวจกับ code แล้ว*
+
+| สิ่งที่ตั้งชื่อ | รูปแบบ | ตัวอย่างจริง |
+| --- | --- | --- |
+| ไฟล์ Controller | \`<Entity>Controller.ts\` | \`AiInsightController.ts\` |
+| ไฟล์ UseCase | \`<Action><Entity>UseCase.ts\` | \`ForgotPasswordUseCase.ts\` |
+| ไฟล์ Service | \`<Entity>Service.ts\` | \`EventService.ts\` |
+| ไฟล์ Repository | \`<Entity>Repository.ts\` | \`EventRepository.ts\` |
+| ไฟล์ Model | ชื่อ entity อย่างเดียว ไม่มีคำต่อท้าย | \`Event.ts\` \`KevProfile.ts\` |
+| ไฟล์ route | \`<domain>.routes.ts\` | \`auth.routes.ts\` |
+| ไฟล์ helper | camelCase | \`buildNewsCorpus.ts\` |
+| ไฟล์อื่น | PascalCase ยกเว้น \`index.ts\` | \`Pagination.ts\` |
+| โฟลเดอร์ | kebab-case ยกเว้นใน \`src/helper/\` ที่เป็น camelCase | \`organization-admin\` \`newsCorpus\` |
+| ตารางฐานข้อมูล | snake_case | \`users\` \`kev_profiles\` |
+| URL | kebab-case | \`/api/v1/thai-threat-news\` |
+| ตัวแปรและฟังก์ชัน | camelCase | \`findByEmail\` |
+| คลาส | PascalCase | \`EmailService\` |
+| method ของ Controller | camelCase ไม่ต่อท้ายด้วย \`Controller\` | \`runCveSync\` |
+
+## 5. เส้นทางและตัวกั้นสิทธิ์
+
+*ตรวจกับ code แล้ว*
+
+ตัวกั้นสำหรับคนที่ล็อกอินติดที่จุดต่อเส้นทางใน \`src/routes/v1/index.ts\` ไม่ติดทีละ route ทุกเส้นทางใต้ \`/api\` ผ่านตัวจำกัดความถี่กลางก่อนเสมอ
+
+| กลุ่ม | เส้นทาง | ตัวกั้นที่จุดต่อ |
+| --- | --- | --- |
+| นอกเลขรุ่น | \`/api/health\` \`/api/public\` | ไม่ต้องล็อกอิน \`/api/public\` จำกัดความถี่ต่อ IP และทุกอย่างในนั้นเปิดให้ทุกคนอ่านได้โดยตั้งใจ |
+| ไม่มีตัวตรวจตัวตน | \`/auth\` \`/request-trial\` | ไม่มี \`authMiddleware\` |
+| ต้องล็อกอิน | \`/users\` \`/mfa\` \`/cves\` \`/attributes\` \`/events\` \`/thai-threat-news\` \`/cyberlen\` \`/commons\` \`/ai-insight\` \`/org-insight\` | \`authMiddleware\` |
+| ล็อกอินและมีบทบาท | \`/org-admin\` · \`/team-admin\` · \`/system-admin\` · \`/sale\` · \`/executive\` · \`/threat-news\` | \`ORG_ADMIN\` · \`TEAM_ADMIN\` · \`SYSTEM_ADMIN\` · \`SALE\` · \`ORG_ADMIN\` หรือ \`SYSTEM_ADMIN\` · \`SYSTEM_ADMIN\` \`ORG_ADMIN\` หรือ \`TEAM_ADMIN\` |
+| เครื่องเรียกเครื่อง | \`/external\` \`/internal/cron\` | ไม่มีที่จุดต่อ ตัวกั้นติดทีละ route ข้างในไฟล์ งานตามเวลาทั้ง 7 route ใช้ \`cronAuthMiddleware\` |
+
+เส้นทางที่ไม่ขึ้นต้นด้วย \`/api\` อยู่ใต้ \`/api/v1\` ทั้งหมด บทบาทอ้างผ่านค่าคงที่ \`USER_ROLES\` ห้ามพิมพ์ชื่อบทบาทเป็นข้อความตรง ๆ
+
+## 6. กฎความปลอดภัย
+
+*ตามเอกสาร ยังไม่ได้ตรวจกับ code ทุกข้อ*
+
+- ข้อมูลที่มาจากภายนอกทุกตัวถือว่าอันตราย ต้องตรวจด้วย Zod ก่อนใช้ ส่วนใหญ่ตรวจที่ Controller แต่ตัวกั้นบางตัวและ Service บางจุดก็ตรวจด้วย
+- ตรวจสิทธิ์สองชั้น: บทบาทตรวจที่จุดต่อเส้นทาง ส่วนความเป็นเจ้าของข้อมูลตรวจใน UseCase เพื่อกันการเปลี่ยนเลข id ใน URL ไปดูของคนอื่น
+- ผู้ใช้เข้าถึงและแก้ได้เฉพาะข้อมูลของตัวเอง เว้นแต่มีบทบาทผู้ดูแลที่ให้สิทธิ์กว้างกว่า
+- ค่าของผู้เรียกที่มากับ request เชื่อไม่ได้ UseCase ต้องดึงค่าจริงจากฐานข้อมูลใหม่
+- ห้ามฝังรหัสลับใน code แม่แบบคือไฟล์ \`1pw.<environment>.env\` แล้วเติมค่าจาก 1Password ด้วย \`bun run env:dev\`
+- ห้ามบันทึกรหัสผ่าน token กุญแจ API หรือข้อมูลที่ระบุตัวบุคคลลง log
+- ข้อความ error ที่ส่งกลับต้องกลาง ๆ ไม่เผยรายละเอียดภายในระบบ
+- ข้อมูลอ่อนไหวต้องเข้ารหัสทั้งตอนส่งและตอนเก็บ
+- ไฟล์อัปโหลด: ตรวจชนิดและขนาด สแกนมัลแวร์ เก็บในที่ไม่เปิดสาธารณะ และส่งกลับผ่านเส้นทางที่ตรวจสิทธิ์
+
+## 7. error ความเร็ว และงานเบื้องหลัง
+
+*ตรวจกับ code แล้ว*
+
+### error
+
+- UseCase และ Service โยน error ที่มีชนิดชัดเจน ตัวกลางตัวเดียวแปลงเป็น status code และ JSON
+- ชนิดที่มี: \`NotFoundError\` \`ValidationError\` \`ActorPasswordError\` \`AuthenticationError\` \`AuthorizationError\` \`ConflictError\` \`RateLimitError\` \`ConfigurationError\` \`UpstreamError\` \`BadGatewayError\`
+
+### ความเร็ว
+
+- foreign key ทุกตัวต้องมี index
+- คอลัมน์ที่ใช้ใน \`WHERE\` \`JOIN\` หรือ \`ORDER BY\` บ่อยต้องมี index ด้วย คนเขียน feature เป็นคนเพิ่ม
+
+### งานเบื้องหลัง
+
+- ระบบนี้ไม่มีคิวงาน
+- งานตามเวลา: Google Cloud Scheduler ยิง \`POST /api/v1/internal/cron/*\` จุดเริ่มงานอยู่ใน \`src/cron/\`
+- งานตามเวลาต้องรันซ้ำได้โดยผลไม่เปลี่ยน เพราะตัวตั้งเวลาอาจยิงซ้ำ
+- อีเมลส่งในรอบ request เดียวกัน UseCase รอ \`EmailService\` หลังเขียนฐานข้อมูลสำเร็จ
+
+## 8. คำสั่งที่ใช้บ่อย
+
+*ตรวจกับ code แล้ว*
+
+\`\`\`text
+# ติดตั้งและตั้งค่า
+bun install
+bun run env:dev                  # เติมค่าลับจาก 1Password ลง .env
+bun run db:secinsight:migrate    # ปรับโครงสร้างฐาน secinsight
+bun run db:misp:migrate          # ปรับโครงสร้างฐาน misp
+bun run dev                      # เปิด server สำหรับพัฒนา
+
+# ตรวจก่อนส่งงาน
+bun run test                     # ชุดทดสอบ Jest
+bun run test:all                 # Jest ทั้งชุดปกติและชุด integration
+bun run lint:fix
+bun run typecheck
+\`\`\`
+
+ระวัง: \`bun test\` ที่ไม่มีคำว่า \`run\` จะเปิดตัวทดสอบของ Bun เอง ไม่ใช่ Jest ต้องใช้ \`bun run test\` ส่วน Node.js รุ่น 18 ขึ้นไปยังต้องลงไว้ในเครื่อง เพราะเครื่องมือตรวจ commit เรียกผ่าน \`npx\`
+
+## 9. ก่อนรวม code
+
+*3 ด่าน: ตามเอกสาร · ตัวตรวจตอน commit: ตรวจกับ code แล้ว*
+
+### 3 ด่าน
+
+- เครื่องตรวจอัตโนมัติ: ESLint SonarQube และตัวสแกนช่องโหว่
+- เจ้าของงานตรวจงานตัวเองเทียบกับกฎชุดนี้
+- คนอื่นอย่างน้อย 1 คนอนุมัติ
+
+### ตัวตรวจตอน commit
+
+- ก่อน commit: ESLint และ Prettier กับไฟล์ \`.ts\` ที่เตรียมส่ง Prettier กับ \`.json\` และ \`.md\` แล้วตามด้วย \`bun typecheck\` และสแกนรหัสลับ
+- ข้อความ commit ต้องเป็นรูปแบบ \`<type>(<scope>): <subject>\`
+
+## ยังไม่ได้ตรวจ และเรื่องที่ค้าง
+
+- หน้านี้สรุปจาก \`docs/team/standards/code-base-api.md\` ฉบับที่แก้เมื่อ 2026-12-11 ซึ่งยังไม่ได้ commit
+- กฎเรื่องเข้ารหัสข้อมูล สแกนมัลแวร์ของไฟล์อัปโหลด และตัวสแกนช่องโหว่ เป็นคำของเอกสาร ยังไม่ได้ดูว่า code ทำครบ
+- เอกสารบอกว่าชุด integration ทดสอบกับฐานข้อมูลจริง ยังไม่ได้เทียบกับการตั้งค่าของชุดทดสอบ
+- ตัวกั้นของ \`/external\` และของเส้นทาง \`/users\` ชุดที่ไม่ผ่าน \`authMiddleware\` อยู่ในไฟล์ route ซึ่งยังไม่ได้เปิดดู
+- ข้อ "อีเมลส่งหลังเขียนฐานข้อมูล" เปิดดู UseCase เดียวจาก 27 จุดที่เรียก \`EmailService\`
+- เอกสารข้างเคียง 2 ไฟล์ยังไม่ตรงกับ code: \`docs/team/server-side/project-structure.md\` และ \`docs/team/standards/README.md\`
+- package \`cron\` ยังอยู่ในรายการ dependency แต่ไม่มีไฟล์ใด import
+- เลขเอกสารบันทึกการตัดสินใจซ้ำกัน 2 คู่ใน \`docs/adr/\`: \`0040\` และ \`0041\`
+
+อ่านจบแล้ว เก่งมาก! ที่มา: \`docs/team/standards/code-base-api.md\` เทียบกับ code ใน \`src/\` \`package.json\` และ \`Dockerfile\` · จำนวนไฟล์นับเมื่อ 2026-12-11
+
+อ่านจบแล้ว เก่งมาก! ที่มา: \`docs/team/standards/code-base-api.md\` เทียบกับ code ใน \`src/\` \`package.json\` และ \`Dockerfile\` · จำนวนไฟล์นับเมื่อ 2026-12-11`,
+      contentTh: `# โครงสร้างและกฎของ SecInsight API
+
+*✿ SecInsight API · Backend ✿*
+
+code แบ่งเป็นชั้น เรียกลงล่างได้ทางเดียว ข้อมูลจากภายนอกตรวจด้วย Zod (ส่วนใหญ่ที่ Controller) งานธุรกิจอยู่ใน UseCase และมีแค่ Repository ที่แตะฐานข้อมูล
+
+Bun · TypeScript · Express 5 · Sequelize 6 · MySQL 2 ฐาน · Zod 4 · ตรวจล่าสุด 2026-12-11
+
+## 1. 7 ขั้นของ request หนึ่งครั้ง
+
+*หน้าที่: ตามเอกสาร · จำนวนไฟล์: นับจาก code*
+
+request ไหลจากบนลงล่าง แต่ละชั้นคุยได้แค่กับชั้นที่ติดกัน ชั้นล่างไม่เรียกย้อนขึ้นบน
+
+### 1. Routes · 22 ไฟล์ · \`src/routes/\`
+
+- **ทำ** กำหนด URL กับ HTTP method แล้วผูกเข้ากับ method ของ Controller ติดตัวกั้นสิทธิ์ที่จุดต่อเส้นทาง
+
+### 2. Controller · 22 ไฟล์ · \`src/controllers/\`
+
+- **ทำ** แกะค่าจาก \`req.body\` \`req.query\` \`req.params\` ทีละ field ตรวจข้อมูลที่มาจากภายนอกด้วย Zod แล้วส่ง \`payload.data\` ให้ UseCase
+- **ห้าม** มี business logic เรียก Repository หรือสร้าง error response เอง ให้ใช้ \`try/catch\` แล้วส่งต่อด้วย \`next(error)\`
+
+### 3. UseCase · 155 ไฟล์ · \`src/usecases/\`
+
+- **ทำ** งานธุรกิจ 1 อย่างต่อ 1 ไฟล์ ตัดข้อมูลของผู้เรียก เช่น \`actorId\` ออกก่อนส่งต่อ เรียก Service และตรวจว่าผู้เรียกมีสิทธิ์กับข้อมูลชิ้นนั้น
+- **ห้าม** แตะฐานข้อมูลโดยตรง หรือรู้เรื่อง HTTP
+
+### 4. Service · 43 ไฟล์ · \`src/services/\`
+
+- **ทำ** ฟังก์ชันที่ใช้ซ้ำได้ของแต่ละเรื่อง รับ \`T*Payload\` ของตัวเอง ไม่รับชนิดข้อมูลของ HTTP
+- **ห้าม** ประสานงานหลายขั้นที่ซับซ้อน งานนั้นเป็นของ UseCase
+
+### 5. Repository · 41 ไฟล์ · \`src/repositories/\`
+
+- **ทำ** อ่านและเขียนฐานข้อมูลทั้งหมด เป็นชั้นเดียวที่ใช้ Sequelize บันทึกคำสั่งที่ยิงด้วย \`Logger.debug\`
+- **ห้าม** มี business logic
+
+### 6. Model · 44 ไฟล์ · \`src/models/\`
+
+- **ทำ** นิยามตาราง คอลัมน์ และความสัมพันธ์ระหว่างตาราง
+- **ห้าม** มี business logic
+
+### 7. Database · MySQL 2 ฐาน
+
+- **มี** \`secinsight\` เก็บข้อมูลของแอป และ \`misp\` เก็บข้อมูลจาก MISP ซึ่งส่วนใหญ่อ่านอย่างเดียว
+
+## แผนผังต้นไม้ของ 7 ชั้น
+
+*หน้าที่: ตามเอกสาร · Zod และจำนวนไฟล์: นับจาก code*
+
+กดที่ชื่อชั้นเพื่อพับหรือกางกิ่งของชั้นนั้น แต่ละชั้นมี 4 ใบ: ทำ ห้าม ส่งต่อ และ Zod
+
+- **request หนึ่งครั้ง · ไหลลง ↓ ผลย้อนกลับขึ้น ↑**
+  - **1. Routes** \`src/routes/\` · 22 ไฟล์
+    - **ทำ** กำหนด URL กับ HTTP method แล้วผูกเข้ากับ method ของ Controller ติดตัวกั้นสิทธิ์ที่จุดต่อเส้นทาง
+    - **ห้าม** มี business logic
+    - **ส่งต่อ** HTTP request ให้ Controller
+    - **Zod** ตัวกั้น (middleware) บางตัวอ่าน \`req.body\` เองแล้วตรวจด้วย Zod เช่น \`forgotPasswordEmailRateLimit\`
+  - **2. Controller** \`src/controllers/\` · 22 ไฟล์
+    - **ทำ** แกะค่าจาก \`req.body\` \`req.query\` \`req.params\` ทีละ field แล้วส่ง \`payload.data\` ให้ UseCase
+    - **ห้าม** มี business logic · เรียก Repository · สร้าง error response เอง (ใช้ \`try/catch\` แล้ว \`next(error)\`)
+    - **ส่งต่อ** \`T*Request\` ที่ผ่านการตรวจแล้ว
+    - **Zod** ตรวจข้อมูลที่มาจากภายนอก (\`parse\`/\`safeParse\` 146 จุด) ได้ \`T*Request\` ออกมา
+  - **3. UseCase** \`src/usecases/\` · 155 ไฟล์
+    - **ทำ** งานธุรกิจ 1 อย่างต่อ 1 ไฟล์ · ตัดข้อมูลผู้เรียก (\`actorId\`) ออกก่อนส่งต่อ · เรียก Service · ตรวจสิทธิ์กับข้อมูลชิ้นนั้น
+    - **ห้าม** แตะฐานข้อมูลโดยตรง · รู้เรื่อง HTTP
+    - **ส่งต่อ** \`T*Payload\` ของ Service
+    - **Zod** ไม่ตรวจซ้ำ ข้อมูลที่รับมาเป็น \`T*Request\` ที่ตรวจแล้ว
+  - **4. Service** \`src/services/\` · 43 ไฟล์
+    - **ทำ** ฟังก์ชันที่ใช้ซ้ำได้ของแต่ละเรื่อง รับ \`T*Payload\` ของตัวเอง แล้วเรียก Repository
+    - **ห้าม** ประสานงานหลายขั้นที่ซับซ้อน (งานของ UseCase) · รับชนิดข้อมูลของ HTTP
+    - **ส่งต่อ** \`T*Payload\` ของ Repository
+    - **Zod** ปกติไม่ตรวจ แต่ 2 จุดตรวจค่าก่อนใช้: \`CveService\` (ค่า \`days\`) และ \`CveTrendDailyService\` (ค่า window ของแต่ละแถว)
+  - **5. Repository** \`src/repositories/\` · 41 ไฟล์
+    - **ทำ** อ่านและเขียนฐานข้อมูลทั้งหมด เป็นชั้นเดียวที่ใช้ Sequelize · บันทึกคำสั่งที่ยิงด้วย \`Logger.debug\`
+    - **ห้าม** มี business logic
+    - **ส่งต่อ** query ผ่าน Model
+    - **Zod** ไม่ตรวจ ใช้ \`T*Payload\` ที่เป็น \`type\` ธรรมดา
+  - **6. Model** \`src/models/\` · 44 ไฟล์
+    - **ทำ** นิยามตาราง คอลัมน์ และความสัมพันธ์ระหว่างตาราง ชื่อไฟล์เป็นชื่อ entity เช่น \`Event.ts\`
+    - **ห้าม** มี business logic
+    - **Zod** นิยามรูปร่างข้อมูลของโมเดลใน \`src/schema/models/\` (42 ไฟล์)
+  - **7. Database** \`MySQL 2 ฐาน\` · secinsight · misp
+    - **มี** \`secinsight\` เก็บข้อมูลของแอป · \`misp\` เก็บข้อมูลจาก MISP ส่วนใหญ่อ่านอย่างเดียว
+    - **เข้าถึง** ผ่าน Repository ทาง Model เท่านั้น
+
+## 2. ชนิดข้อมูลเปลี่ยนทุกครั้งที่ข้ามชั้น
+
+*ตรวจกับ code แล้ว*
+
+แต่ละรอยต่อมีชนิดข้อมูลของตัวเอง ห้ามใช้ร่วมกัน เพราะรูปร่างที่เหมือนกันวันนี้จะต่างกันในวันหน้า Zod ใช้ตรวจข้อมูลที่มาจากภายนอก ส่วนข้อมูลที่ส่งกันเองภายในใช้ \`type\` ธรรมดาและไม่ตรวจซ้ำ
+
+| รอยต่อ | ชนิด | สร้างด้วย | อยู่ที่ |
+| --- | --- | --- | --- |
+| Controller → UseCase | \`T*Request\` | Zod จาก \`S*Request\` | \`src/schema/requests/<domain>/\` |
+| UseCase → Service | \`T*Payload\` | \`type\` ธรรมดา ไม่ใช้ Zod | \`src/schema/payloads/services/\` |
+| Service → Repository | \`T*Payload\` | \`type\` ธรรมดา ไม่ใช้ Zod | \`src/schema/payloads/repositories/\` |
+| ผลลัพธ์ที่ส่งกลับ | \`I*Response\` | \`interface\` | \`src/interfaces/<domain>/\` |
+
+ไฟล์ payload ยังขึ้นต้นด้วย \`S\` เช่น \`SEventServicePayload.ts\` แต่ข้างในมีแค่ \`T*\` ไฟล์ payload 83 ไฟล์ไม่มีไฟล์ใด import Zod
+
+## 3. แผนที่โฟลเดอร์ใน \`src/\`
+
+*ตรวจกับ code แล้ว*
+
+- \`routes/\` — \`health\` \`public\` และ \`v1/\` ที่รวมเส้นทางมีเลขรุ่นทั้งหมด
+- \`schema/\` — ชนิดข้อมูลขาเข้า \`requests/\` และของแต่ละชั้น \`payloads/\`
+- \`interfaces/\` — รูปร่างของผลลัพธ์ที่ส่งกลับ แยกตามเรื่อง
+- \`middleware/\` — ตัวกั้น 7 ไฟล์: ตรวจตัวตนและบทบาท หัวข้อ cache งานตามเวลา จำกัดความถี่ reCAPTCHA log และตัวจัดการ error
+- \`cron/\` — จุดเริ่มของงานตามเวลา 7 งาน
+- \`helper/<domain>/\` — ฟังก์ชันธุรกิจล้วน ไม่อ่านไม่เขียนอะไร เรียกได้จาก Service เท่านั้น
+- \`utils/\` — เครื่องมือกลางที่ไม่ผูกกับธุรกิจ และ \`constants.ts\`
+- \`config/\` — จุดเดียวที่อ่านค่าตั้งจากสภาพแวดล้อม ห้ามใช้ \`process.env\` ใน Service UseCase หรือ middleware
+- \`infrastructure/\` — การเชื่อมต่อออกนอก เช่นฐานข้อมูล และการเปิด server
+- \`errors/\` — ชนิด error ทั้งหมด สืบจาก \`AppError\`
+- \`abstracts/\` — คลาสแม่ของ Controller UseCase และ Service
+- \`sequelize/\` — ไฟล์ปรับโครงสร้างฐานข้อมูลและข้อมูลตั้งต้น แยกตามฐาน
+
+## 4. กฎตั้งชื่อ
+
+*ตรวจกับ code แล้ว*
+
+| สิ่งที่ตั้งชื่อ | รูปแบบ | ตัวอย่างจริง |
+| --- | --- | --- |
+| ไฟล์ Controller | \`<Entity>Controller.ts\` | \`AiInsightController.ts\` |
+| ไฟล์ UseCase | \`<Action><Entity>UseCase.ts\` | \`ForgotPasswordUseCase.ts\` |
+| ไฟล์ Service | \`<Entity>Service.ts\` | \`EventService.ts\` |
+| ไฟล์ Repository | \`<Entity>Repository.ts\` | \`EventRepository.ts\` |
+| ไฟล์ Model | ชื่อ entity อย่างเดียว ไม่มีคำต่อท้าย | \`Event.ts\` \`KevProfile.ts\` |
+| ไฟล์ route | \`<domain>.routes.ts\` | \`auth.routes.ts\` |
+| ไฟล์ helper | camelCase | \`buildNewsCorpus.ts\` |
+| ไฟล์อื่น | PascalCase ยกเว้น \`index.ts\` | \`Pagination.ts\` |
+| โฟลเดอร์ | kebab-case ยกเว้นใน \`src/helper/\` ที่เป็น camelCase | \`organization-admin\` \`newsCorpus\` |
+| ตารางฐานข้อมูล | snake_case | \`users\` \`kev_profiles\` |
+| URL | kebab-case | \`/api/v1/thai-threat-news\` |
+| ตัวแปรและฟังก์ชัน | camelCase | \`findByEmail\` |
+| คลาส | PascalCase | \`EmailService\` |
+| method ของ Controller | camelCase ไม่ต่อท้ายด้วย \`Controller\` | \`runCveSync\` |
+
+## 5. เส้นทางและตัวกั้นสิทธิ์
+
+*ตรวจกับ code แล้ว*
+
+ตัวกั้นสำหรับคนที่ล็อกอินติดที่จุดต่อเส้นทางใน \`src/routes/v1/index.ts\` ไม่ติดทีละ route ทุกเส้นทางใต้ \`/api\` ผ่านตัวจำกัดความถี่กลางก่อนเสมอ
+
+| กลุ่ม | เส้นทาง | ตัวกั้นที่จุดต่อ |
+| --- | --- | --- |
+| นอกเลขรุ่น | \`/api/health\` \`/api/public\` | ไม่ต้องล็อกอิน \`/api/public\` จำกัดความถี่ต่อ IP และทุกอย่างในนั้นเปิดให้ทุกคนอ่านได้โดยตั้งใจ |
+| ไม่มีตัวตรวจตัวตน | \`/auth\` \`/request-trial\` | ไม่มี \`authMiddleware\` |
+| ต้องล็อกอิน | \`/users\` \`/mfa\` \`/cves\` \`/attributes\` \`/events\` \`/thai-threat-news\` \`/cyberlen\` \`/commons\` \`/ai-insight\` \`/org-insight\` | \`authMiddleware\` |
+| ล็อกอินและมีบทบาท | \`/org-admin\` · \`/team-admin\` · \`/system-admin\` · \`/sale\` · \`/executive\` · \`/threat-news\` | \`ORG_ADMIN\` · \`TEAM_ADMIN\` · \`SYSTEM_ADMIN\` · \`SALE\` · \`ORG_ADMIN\` หรือ \`SYSTEM_ADMIN\` · \`SYSTEM_ADMIN\` \`ORG_ADMIN\` หรือ \`TEAM_ADMIN\` |
+| เครื่องเรียกเครื่อง | \`/external\` \`/internal/cron\` | ไม่มีที่จุดต่อ ตัวกั้นติดทีละ route ข้างในไฟล์ งานตามเวลาทั้ง 7 route ใช้ \`cronAuthMiddleware\` |
+
+เส้นทางที่ไม่ขึ้นต้นด้วย \`/api\` อยู่ใต้ \`/api/v1\` ทั้งหมด บทบาทอ้างผ่านค่าคงที่ \`USER_ROLES\` ห้ามพิมพ์ชื่อบทบาทเป็นข้อความตรง ๆ
+
+## 6. กฎความปลอดภัย
+
+*ตามเอกสาร ยังไม่ได้ตรวจกับ code ทุกข้อ*
+
+- ข้อมูลที่มาจากภายนอกทุกตัวถือว่าอันตราย ต้องตรวจด้วย Zod ก่อนใช้ ส่วนใหญ่ตรวจที่ Controller แต่ตัวกั้นบางตัวและ Service บางจุดก็ตรวจด้วย
+- ตรวจสิทธิ์สองชั้น: บทบาทตรวจที่จุดต่อเส้นทาง ส่วนความเป็นเจ้าของข้อมูลตรวจใน UseCase เพื่อกันการเปลี่ยนเลข id ใน URL ไปดูของคนอื่น
+- ผู้ใช้เข้าถึงและแก้ได้เฉพาะข้อมูลของตัวเอง เว้นแต่มีบทบาทผู้ดูแลที่ให้สิทธิ์กว้างกว่า
+- ค่าของผู้เรียกที่มากับ request เชื่อไม่ได้ UseCase ต้องดึงค่าจริงจากฐานข้อมูลใหม่
+- ห้ามฝังรหัสลับใน code แม่แบบคือไฟล์ \`1pw.<environment>.env\` แล้วเติมค่าจาก 1Password ด้วย \`bun run env:dev\`
+- ห้ามบันทึกรหัสผ่าน token กุญแจ API หรือข้อมูลที่ระบุตัวบุคคลลง log
+- ข้อความ error ที่ส่งกลับต้องกลาง ๆ ไม่เผยรายละเอียดภายในระบบ
+- ข้อมูลอ่อนไหวต้องเข้ารหัสทั้งตอนส่งและตอนเก็บ
+- ไฟล์อัปโหลด: ตรวจชนิดและขนาด สแกนมัลแวร์ เก็บในที่ไม่เปิดสาธารณะ และส่งกลับผ่านเส้นทางที่ตรวจสิทธิ์
+
+## 7. error ความเร็ว และงานเบื้องหลัง
+
+*ตรวจกับ code แล้ว*
+
+### error
+
+- UseCase และ Service โยน error ที่มีชนิดชัดเจน ตัวกลางตัวเดียวแปลงเป็น status code และ JSON
+- ชนิดที่มี: \`NotFoundError\` \`ValidationError\` \`ActorPasswordError\` \`AuthenticationError\` \`AuthorizationError\` \`ConflictError\` \`RateLimitError\` \`ConfigurationError\` \`UpstreamError\` \`BadGatewayError\`
+
+### ความเร็ว
+
+- foreign key ทุกตัวต้องมี index
+- คอลัมน์ที่ใช้ใน \`WHERE\` \`JOIN\` หรือ \`ORDER BY\` บ่อยต้องมี index ด้วย คนเขียน feature เป็นคนเพิ่ม
+
+### งานเบื้องหลัง
+
+- ระบบนี้ไม่มีคิวงาน
+- งานตามเวลา: Google Cloud Scheduler ยิง \`POST /api/v1/internal/cron/*\` จุดเริ่มงานอยู่ใน \`src/cron/\`
+- งานตามเวลาต้องรันซ้ำได้โดยผลไม่เปลี่ยน เพราะตัวตั้งเวลาอาจยิงซ้ำ
+- อีเมลส่งในรอบ request เดียวกัน UseCase รอ \`EmailService\` หลังเขียนฐานข้อมูลสำเร็จ
+
+## 8. คำสั่งที่ใช้บ่อย
+
+*ตรวจกับ code แล้ว*
+
+\`\`\`text
+# ติดตั้งและตั้งค่า
+bun install
+bun run env:dev                  # เติมค่าลับจาก 1Password ลง .env
+bun run db:secinsight:migrate    # ปรับโครงสร้างฐาน secinsight
+bun run db:misp:migrate          # ปรับโครงสร้างฐาน misp
+bun run dev                      # เปิด server สำหรับพัฒนา
+
+# ตรวจก่อนส่งงาน
+bun run test                     # ชุดทดสอบ Jest
+bun run test:all                 # Jest ทั้งชุดปกติและชุด integration
+bun run lint:fix
+bun run typecheck
+\`\`\`
+
+ระวัง: \`bun test\` ที่ไม่มีคำว่า \`run\` จะเปิดตัวทดสอบของ Bun เอง ไม่ใช่ Jest ต้องใช้ \`bun run test\` ส่วน Node.js รุ่น 18 ขึ้นไปยังต้องลงไว้ในเครื่อง เพราะเครื่องมือตรวจ commit เรียกผ่าน \`npx\`
+
+## 9. ก่อนรวม code
+
+*3 ด่าน: ตามเอกสาร · ตัวตรวจตอน commit: ตรวจกับ code แล้ว*
+
+### 3 ด่าน
+
+- เครื่องตรวจอัตโนมัติ: ESLint SonarQube และตัวสแกนช่องโหว่
+- เจ้าของงานตรวจงานตัวเองเทียบกับกฎชุดนี้
+- คนอื่นอย่างน้อย 1 คนอนุมัติ
+
+### ตัวตรวจตอน commit
+
+- ก่อน commit: ESLint และ Prettier กับไฟล์ \`.ts\` ที่เตรียมส่ง Prettier กับ \`.json\` และ \`.md\` แล้วตามด้วย \`bun typecheck\` และสแกนรหัสลับ
+- ข้อความ commit ต้องเป็นรูปแบบ \`<type>(<scope>): <subject>\`
+
+## ยังไม่ได้ตรวจ และเรื่องที่ค้าง
+
+- หน้านี้สรุปจาก \`docs/team/standards/code-base-api.md\` ฉบับที่แก้เมื่อ 2026-12-11 ซึ่งยังไม่ได้ commit
+- กฎเรื่องเข้ารหัสข้อมูล สแกนมัลแวร์ของไฟล์อัปโหลด และตัวสแกนช่องโหว่ เป็นคำของเอกสาร ยังไม่ได้ดูว่า code ทำครบ
+- เอกสารบอกว่าชุด integration ทดสอบกับฐานข้อมูลจริง ยังไม่ได้เทียบกับการตั้งค่าของชุดทดสอบ
+- ตัวกั้นของ \`/external\` และของเส้นทาง \`/users\` ชุดที่ไม่ผ่าน \`authMiddleware\` อยู่ในไฟล์ route ซึ่งยังไม่ได้เปิดดู
+- ข้อ "อีเมลส่งหลังเขียนฐานข้อมูล" เปิดดู UseCase เดียวจาก 27 จุดที่เรียก \`EmailService\`
+- เอกสารข้างเคียง 2 ไฟล์ยังไม่ตรงกับ code: \`docs/team/server-side/project-structure.md\` และ \`docs/team/standards/README.md\`
+- package \`cron\` ยังอยู่ในรายการ dependency แต่ไม่มีไฟล์ใด import
+- เลขเอกสารบันทึกการตัดสินใจซ้ำกัน 2 คู่ใน \`docs/adr/\`: \`0040\` และ \`0041\`
+
+อ่านจบแล้ว เก่งมาก! ที่มา: \`docs/team/standards/code-base-api.md\` เทียบกับ code ใน \`src/\` \`package.json\` และ \`Dockerfile\` · จำนวนไฟล์นับเมื่อ 2026-12-11
+
+อ่านจบแล้ว เก่งมาก! ที่มา: \`docs/team/standards/code-base-api.md\` เทียบกับ code ใน \`src/\` \`package.json\` และ \`Dockerfile\` · จำนวนไฟล์นับเมื่อ 2026-12-11`,
+      },
     ],
   };
 

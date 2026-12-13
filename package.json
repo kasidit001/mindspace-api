@@ -7,6 +7,7 @@
     "dev": "bun --watch index.ts",
     "seed": "bun run src/mindspace/seed.ts",
     "migrate": "bun run src/mindspace/migrate.ts up",
+    "prune": "bun run src/mindspace/prune.ts",
     "migrate:undo": "bun run src/mindspace/migrate.ts down",
     "migrate:status": "bun run src/mindspace/migrate.ts status",
     "migrate:generate": "bun run src/mindspace/migrate.ts generate"
