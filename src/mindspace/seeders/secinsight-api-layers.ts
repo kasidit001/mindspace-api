@@ -9,8 +9,8 @@ const course: SeedCourse = {
     lessons: [
       {
         slug: "where-it-starts-server-app",
-        titleEn: "Where It Starts — server.ts + app.ts",
-        titleTh: "จุดเริ่มต้น — server.ts + app.ts",
+        titleEn: "Application Entry Points",
+        titleTh: "จุดเริ่มต้นของแอปพลิเคชัน",
         order: 1,
         sectionEn: "The Layer Chain",
         sectionTh: "ไล่โค้ดตาม Layer",
@@ -79,8 +79,8 @@ app.use(errorHandler); // 6. MUST be last
       },
       {
         slug: "the-fixed-chain-api",
-        titleEn: "The Fixed Chain",
-        titleTh: "The Fixed Chain (สายที่ตายตัว)",
+        titleEn: "Request Layer Chain",
+        titleTh: "ลำดับชั้นของคำขอ",
         order: 2,
         sectionEn: "The Layer Chain",
         sectionTh: "ไล่โค้ดตาม Layer",
@@ -212,8 +212,8 @@ check(nextFileFor("this.UserCredentialRepository.updateByUserId(id, data)"), "sr
       },
       {
         slug: "the-type-boundary-schema",
-        titleEn: "The Type Boundary — src/schema/",
-        titleTh: "ขอบเขตของ Type — src/schema/",
+        titleEn: "Schema Validation Layer",
+        titleTh: "เลเยอร์ตรวจสอบ Schema",
         order: 5,
         sectionEn: "The Layer Chain",
         sectionTh: "ไล่โค้ดตาม Layer",
@@ -294,8 +294,8 @@ export interface IGetAllEventResponse { rows: IGetEventResponse[]; pagination: I
       },
       {
         slug: "the-gate-before-controller-middleware",
-        titleEn: "The Gate Before Controller — src/middleware/",
-        titleTh: "ด่านก่อนถึง Controller — src/middleware/",
+        titleEn: "Middleware Layer",
+        titleTh: "เลเยอร์ Middleware",
         order: 6,
         sectionEn: "The Layer Chain",
         sectionTh: "ไล่โค้ดตาม Layer",
@@ -358,8 +358,8 @@ router.use(
       },
       {
         slug: "worked-example-a-read-path",
-        titleEn: "Worked Example A — Read Path GET /api/v1/events",
-        titleTh: "ตัวอย่างจริง A — เส้นทางอ่าน GET /api/v1/events",
+        titleEn: "Case Study: Read Request",
+        titleTh: "กรณีศึกษา: คำขออ่านข้อมูล",
         order: 7,
         sectionEn: "Worked Examples",
         sectionTh: "ตัวอย่างจริง (Worked Examples)",
@@ -456,8 +456,8 @@ async execute(request) {
       },
       {
         slug: "worked-example-b-write-destructive-path",
-        titleEn: "Worked Example B — Write + Destructive Path DELETE /api/v1/system-admin/events/:eventId",
-        titleTh: "ตัวอย่างจริง B — เส้นทางเขียน/ทำลาย DELETE /api/v1/system-admin/events/:eventId",
+        titleEn: "Case Study: Destructive Request",
+        titleTh: "กรณีศึกษา: คำขอลบข้อมูล",
         order: 8,
         sectionEn: "Worked Examples",
         sectionTh: "ตัวอย่างจริง (Worked Examples)",
@@ -570,8 +570,8 @@ endpoint แบบทำลายข้อมูลเพิ่ม 3 อย่�
       },
       {
         slug: "error-and-security-propagation-api",
-        titleEn: "Error & Security Propagation",
-        titleTh: "การไหลของ Error และ Security",
+        titleEn: "Error and Security Handling",
+        titleTh: "การจัดการ Error และความปลอดภัย",
         order: 9,
         sectionEn: "Worked Examples",
         sectionTh: "ตัวอย่างจริง (Worked Examples)",
@@ -845,8 +845,8 @@ Bun + Express + TypeScript ฝั่ง runtime, Sequelize/mysql2 ข้าม�
       },
       {
         slug: "worked-example-c-login-mfa-session",
-        titleEn: "Worked Example C — Login, MFA, and the Session Lifecycle",
-        titleTh: "ตัวอย่างจริง C — Login, MFA และวงจรชีวิตของ Session",
+        titleEn: "Case Study: Authentication Flow",
+        titleTh: "กรณีศึกษา: ขั้นตอนการยืนยันตัวตน",
         order: 14,
         sectionEn: "Auth, Data & Integrations",
         sectionTh: "Auth, ข้อมูล และการเชื่อมต่อภายนอก",
@@ -1209,8 +1209,8 @@ login ที่ "สำเร็จ" สร้างได้แค่ session �
       },
       {
         slug: "database-schema-users-orgs-subscriptions",
-        titleEn: "Database Schema — Users, Organizations & Subscriptions",
-        titleTh: "Database Schema — Users, Organizations และ Subscriptions",
+        titleEn: "Account Data Model",
+        titleTh: "โมเดลข้อมูลบัญชีผู้ใช้",
         order: 15,
         sectionEn: "Auth, Data & Integrations",
         sectionTh: "Auth, ข้อมูล และการเชื่อมต่อภายนอก",
@@ -1313,8 +1313,8 @@ Three clusters worth keeping mentally separate: identity (\`users\` + \`user_cre
       },
       {
         slug: "database-schema-cve-ai-insight-misp",
-        titleEn: "Database Schema — CVEs, AI Insight & the MISP Tables",
-        titleTh: "Database Schema — CVE, AI Insight และตารางฝั่ง MISP",
+        titleEn: "Threat Data Model",
+        titleTh: "โมเดลข้อมูลภัยคุกคาม",
         order: 16,
         sectionEn: "Auth, Data & Integrations",
         sectionTh: "Auth, ข้อมูล และการเชื่อมต่อภายนอก",
@@ -2078,8 +2078,8 @@ async create(payload: TCreatePayload, transaction?: Transaction): Promise<UserSe
       },
       {
         slug: "passwords-and-lockout-bcrypt",
-        titleEn: "Passwords and Account Lockout — bcrypt in UserService",
-        titleTh: "รหัสผ่านและการล็อกบัญชี — bcrypt ใน UserService",
+        titleEn: "Password Security and Lockout",
+        titleTh: "ความปลอดภัยรหัสผ่านและการล็อกบัญชี",
         order: 24,
         sectionEn: "Deep Dive: Auth Stack",
         sectionTh: "เจาะลึก: Auth Stack",
@@ -2626,8 +2626,8 @@ External client เก้าตัว รากฐาน \`axios\`/\`axios-retry
       },
       {
         slug: "upstream-error-normalizing-failures",
-        titleEn: "UpstreamError — Normalizing Failures From Services We Don't Own",
-        titleTh: "UpstreamError — ทำให้ความล้มเหลวจากบริการที่ไม่ได้เป็นเจ้าของเป็นมาตรฐานเดียวกัน",
+        titleEn: "Upstream Error Handling",
+        titleTh: "การจัดการข้อผิดพลาดจากบริการภายนอก",
         order: 31,
         sectionEn: "Deep Dive: External APIs",
         sectionTh: "เจาะลึก: External APIs",
@@ -2668,8 +2668,8 @@ external client ทุกตัวในบทเรียนก่อนหน�
       },
       {
         slug: "two-layer-authorization-ownership",
-        titleEn: "Two-Layer Authorization — Role at the Router, Ownership in the UseCase",
-        titleTh: "สิทธิ์สองชั้น — บทบาทที่ Router ความเป็นเจ้าของใน UseCase",
+        titleEn: "Authorization Model",
+        titleTh: "โมเดลการกำหนดสิทธิ์",
         order: 32,
         sectionEn: "Deep Dive: Auth Stack",
         sectionTh: "เจาะลึก: Auth Stack",
@@ -2792,8 +2792,8 @@ Open the Controller, find its path prefix here, and you know the minimum caller.
       },
       {
         slug: "background-work-without-a-queue",
-        titleEn: "Background Work Without a Queue — Cron, Idempotency, In-Request Email",
-        titleTh: "งานเบื้องหลังที่ไม่มีคิว — Cron, รันซ้ำได้, อีเมลในรอบ request",
+        titleEn: "Background Jobs",
+        titleTh: "งานเบื้องหลัง",
         order: 34,
         sectionEn: "Operations",
         sectionTh: "การปฏิบัติการ",
@@ -2864,8 +2864,8 @@ package \`cron\` ใน \`package.json\` ไม่ใช่ตัวที่ร
       },
       {
         slug: "config-boundary-one-env-reader",
-        titleEn: "The Config Boundary — One File Reads the Environment",
-        titleTh: "เส้นแบ่งของ Config — ไฟล์เดียวอ่าน environment",
+        titleEn: "Configuration Management",
+        titleTh: "การจัดการ Configuration",
         order: 35,
         sectionEn: "Operations",
         sectionTh: "การปฏิบัติการ",
@@ -2938,8 +2938,8 @@ app.listen(env.port);
       },
       {
         slug: "index-rules-for-queries",
-        titleEn: "Index Rules — Every Foreign Key, Every Hot Filter",
-        titleTh: "กฎ index — ทุก foreign key และทุกคอลัมน์ที่กรองบ่อย",
+        titleEn: "Database Indexing Standards",
+        titleTh: "มาตรฐานการทำ Index ฐานข้อมูล",
         order: 36,
         sectionEn: "Deep Dive: Sequelize",
         sectionTh: "เจาะลึก: Sequelize",
@@ -2999,15 +2999,27 @@ await queryInterface.addIndex("events", ["organization_id"]);
 *ที่มา: \`docs/team/standards/code-base-api.md\` (2026-12-11)*`,
       },
       {
-        slug: "naming-rules-files-folders-tables",
-        titleEn: "Naming Rules for Files, Folders, Tables and URLs",
-        titleTh: "กฎตั้งชื่อไฟล์ โฟลเดอร์ ตาราง และ URL",
+        slug: "standards-reference-and-audit",
+        titleEn: "Standards Reference and Audit Lab",
+        titleTh: "อ้างอิงมาตรฐานและแล็บตรวจมาตรฐาน",
         order: 37,
-        sectionEn: "Naming & Tooling Conventions",
-        sectionTh: "ธรรมเนียมการตั้งชื่อและเครื่องมือ",
-        contentEn: `The method prefixes (\`find*\`, \`get*\`) are one half of the naming rules. This lesson is the other half: what every **file, folder, table and URL** is called. The shape of a name tells you the layer before you open the file.
+        sectionEn: "Standards Lab",
+        sectionTh: "แล็บมาตรฐาน",
+        contentEn: `This lesson holds what the rest of the course does not: the **naming table**, the **folder map**, the **daily commands**, and the rules that come from the team standard but **have not been checked against the code**. Everything else on the standard page already has a home in an earlier lesson, so it is not repeated here.
 
-### The table
+| Topic already covered | Where |
+| --- | --- |
+| The 7 layers and what each may do | The Fixed Chain, The Full Stack |
+| Type boundaries and Zod | The Type Boundary, What We Know About Zod Here |
+| Route guards and roles | The Gate Before the Controller, Route Groups and the Guard Matrix |
+| Errors, ownership checks | Error and Security Propagation, Two-Layer Authorization |
+| Cron and no queue | Background Work Without a Queue |
+| One env reader, \`1pw\` files | Config Boundary |
+| Indexes | Index Rules |
+| Git hooks and commit format | Deployment and CI |
+| \`abstracts/\`, \`config/\`, \`helper/\` | Foundations Under the Chain |
+
+### 1. Naming
 
 | What | Pattern | Real example |
 | --- | --- | --- |
@@ -3015,31 +3027,86 @@ await queryInterface.addIndex("events", ["organization_id"]);
 | UseCase file | \`<Action><Entity>UseCase.ts\` | \`ForgotPasswordUseCase.ts\` |
 | Service file | \`<Entity>Service.ts\` | \`EventService.ts\` |
 | Repository file | \`<Entity>Repository.ts\` | \`EventRepository.ts\` |
-| Model file | the entity name only, no suffix | \`Event.ts\`, \`KevProfile.ts\` |
+| Model file | entity name only, no suffix | \`Event.ts\`, \`KevProfile.ts\` |
 | Route file | \`<domain>.routes.ts\` | \`auth.routes.ts\` |
 | Helper file | camelCase | \`buildNewsCorpus.ts\` |
 | Any other file | PascalCase, except \`index.ts\` | \`Pagination.ts\` |
-| Folder | kebab-case, except inside \`src/helper/\` where it is camelCase | \`organization-admin\`, \`newsCorpus\` |
-| Database table | snake_case | \`users\`, \`kev_profiles\` |
+| Folder | kebab-case, except inside \`src/helper/\` (camelCase) | \`organization-admin\`, \`newsCorpus\` |
+| Table | snake_case | \`users\`, \`kev_profiles\` |
 | URL | kebab-case | \`/api/v1/thai-threat-news\` |
 | Variable, function | camelCase | \`findByEmail\` |
 | Class | PascalCase | \`EmailService\` |
 | Controller method | camelCase, no \`Controller\` suffix | \`runCveSync\` |
 
-### Three rules that are easy to get wrong
+A model has no suffix (\`Event.ts\`, never \`EventModel.ts\`). A table uses an underscore (\`kev_profiles\`), a URL uses a hyphen (\`thai-threat-news\`).
 
-1. **A model has no suffix.** It is \`Event.ts\`, never \`EventModel.ts\`. The folder \`src/models/\` already says what it is.
-2. **Folders are kebab-case, but \`src/helper/\` is the exception.** Its sub-folders are camelCase (\`newsCorpus\`), because they hold camelCase helper files.
-3. **Table names and URLs use different separators.** The table is \`kev_profiles\` (underscore). A URL is \`/thai-threat-news\` (hyphen).
+### 2. Folder map of \`src/\`
 
-### Use it as a review check
+| Folder | Holds |
+| --- | --- |
+| \`routes/\` | \`health\`, \`public\`, and \`v1/\` with every versioned route |
+| \`schema/\` | inbound types in \`requests/\`, per-layer types in \`payloads/\` |
+| \`interfaces/\` | the shape of what the API sends back, grouped by topic |
+| \`middleware/\` | 7 files: auth and roles, cache headers, scheduled-job auth, rate limits, reCAPTCHA, logging, error handler |
+| \`cron/\` | entry points of the 7 scheduled jobs |
+| \`utils/\` | shared tools with no business meaning, and \`constants.ts\` |
+| \`infrastructure/\` | connections to the outside: databases, starting the server |
+| \`errors/\` | every error type, all extending \`AppError\` |
+| \`sequelize/\` | migrations and seed data, one set per database |
 
-A file in \`src/usecases/\` that does not end in \`UseCase.ts\` is in the wrong place or has the wrong name. Same for the other layers. The lab below turns the file rules into a function.
+\`process.env\` is forbidden outside \`config/\`. The Repository layer logs every statement it sends with \`Logger.debug\`, so queries are traceable without log lines in the layers above.
 
-*Source: \`docs/team/standards/code-base-api.md\` (2026-12-11), checked against the code in \`src/\`, \`package.json\` and \`Dockerfile\`.*`,
-        contentTh: `กฎ prefix ของ method (\`find*\`, \`get*\`) เป็นกฎตั้งชื่อแค่ครึ่งเดียว บทนี้คืออีกครึ่ง: **ไฟล์ โฟลเดอร์ ตาราง และ URL** ตั้งชื่ออย่างไร ดูรูปแบบชื่อก็รู้ชั้นของไฟล์ก่อนเปิด
+### 3. Daily commands
 
-### ตารางกฎ
+\`\`\`bash
+bun install
+bun run env:dev                  # fill .env from 1Password
+bun run db:secinsight:migrate    # migrate the secinsight database
+bun run db:misp:migrate          # migrate the misp database
+bun run dev                      # development server
+bun run test                     # Jest
+bun run test:all                 # Jest, normal and integration suites
+bun run lint:fix
+bun run typecheck
+\`\`\`
+
+**The trap:** \`bun test\` starts Bun's own runner, not Jest. Use \`bun run test\`. Node.js 18 or newer must also be installed, because the commit tools start through \`npx\`.
+
+### 4. Rules that come from the document only
+
+These are in the team standard. Nobody has confirmed the code does them, so treat them as requirements to verify.
+
+- Uploaded files: check type and size, scan for malware, store privately, serve through a route that checks permission.
+- Sensitive data is encrypted in transit and at rest.
+- Logs never contain passwords, tokens, API keys or personal data.
+- Error messages sent back are neutral.
+- A user reaches only their own data, unless an admin role grants more.
+- Merge needs an automatic check, the author's self-review, and at least one other approver.
+
+A rule you have seen enforced in code is a fact. A rule you have only read is a promise. In review, ask where the malware scan is and which line encrypts the field.
+
+**Still open:** the \`/external\` guards and the \`/users\` routes that skip \`authMiddleware\` live in route files nobody opened. Only 1 of 27 \`EmailService\` call sites was read. The integration suite's database setup was not compared. The \`cron\` package is a dependency but nothing imports it. Decision records \`0040\` and \`0041\` each have a duplicate number. \`docs/team/server-side/project-structure.md\` and \`docs/team/standards/README.md\` disagree with the code.
+
+### 5. The lab
+
+One lab, five checks, one per topic: a file name, a case style, a folder, a command, and a rule's status.
+
+*Source: \`docs/team/standards/code-base-api.md\` (2026-12-11). Sections 1 to 3 were checked against \`src/\`, \`package.json\` and \`Dockerfile\`. Section 4 was not.*`,
+        contentTh: `บทนี้เก็บสิ่งที่บทอื่นในคอร์สยังไม่มี: **ตารางตั้งชื่อ** **แผนที่โฟลเดอร์** **คำสั่งที่ใช้ทุกวัน** และกฎที่มาจากมาตรฐานของทีมแต่ **ยังไม่ได้ตรวจกับ code** ส่วนที่เหลือของหน้ามาตรฐานมีบทของมันอยู่แล้ว จึงไม่พูดซ้ำที่นี่
+
+| หัวข้อที่มีแล้ว | อยู่ที่บทไหน |
+| --- | --- |
+| 7 ชั้นและหน้าที่ของแต่ละชั้น | The Fixed Chain, The Full Stack |
+| ขอบเขตของชนิดข้อมูลและ Zod | The Type Boundary, What We Know About Zod Here |
+| ตัวกั้นเส้นทางและบทบาท | The Gate Before the Controller, Route Groups and the Guard Matrix |
+| error และการตรวจความเป็นเจ้าของ | Error and Security Propagation, Two-Layer Authorization |
+| cron และการไม่มีคิว | Background Work Without a Queue |
+| จุดอ่าน env จุดเดียว และไฟล์ \`1pw\` | Config Boundary |
+| index | Index Rules |
+| git hook และรูปแบบ commit | Deployment and CI |
+| \`abstracts/\`, \`config/\`, \`helper/\` | Foundations Under the Chain |
+
+### 1. การตั้งชื่อ
 
 | สิ่งที่ตั้งชื่อ | รูปแบบ | ตัวอย่างจริง |
 | --- | --- | --- |
@@ -3051,96 +3118,16 @@ A file in \`src/usecases/\` that does not end in \`UseCase.ts\` is in the wrong 
 | ไฟล์ route | \`<domain>.routes.ts\` | \`auth.routes.ts\` |
 | ไฟล์ helper | camelCase | \`buildNewsCorpus.ts\` |
 | ไฟล์อื่น | PascalCase ยกเว้น \`index.ts\` | \`Pagination.ts\` |
-| โฟลเดอร์ | kebab-case ยกเว้นใน \`src/helper/\` ที่เป็น camelCase | \`organization-admin\`, \`newsCorpus\` |
-| ตารางฐานข้อมูล | snake_case | \`users\`, \`kev_profiles\` |
+| โฟลเดอร์ | kebab-case ยกเว้นใน \`src/helper/\` (camelCase) | \`organization-admin\`, \`newsCorpus\` |
+| ตาราง | snake_case | \`users\`, \`kev_profiles\` |
 | URL | kebab-case | \`/api/v1/thai-threat-news\` |
 | ตัวแปร ฟังก์ชัน | camelCase | \`findByEmail\` |
 | คลาส | PascalCase | \`EmailService\` |
 | method ของ Controller | camelCase ไม่ต่อท้ายด้วย \`Controller\` | \`runCveSync\` |
 
-### สามข้อที่พลาดง่าย
+Model ไม่มีคำต่อท้าย (\`Event.ts\` ไม่ใช่ \`EventModel.ts\`) ตารางใช้ขีดล่าง (\`kev_profiles\`) URL ใช้ขีดกลาง (\`thai-threat-news\`)
 
-1. **Model ไม่มีคำต่อท้าย** ต้องเป็น \`Event.ts\` ไม่ใช่ \`EventModel.ts\` เพราะโฟลเดอร์ \`src/models/\` บอกอยู่แล้วว่าคืออะไร
-2. **โฟลเดอร์เป็น kebab-case แต่ \`src/helper/\` เป็นข้อยกเว้น** โฟลเดอร์ย่อยข้างในเป็น camelCase (\`newsCorpus\`) เพราะข้างในเป็นไฟล์ helper แบบ camelCase
-3. **ชื่อตารางกับ URL ใช้ตัวคั่นต่างกัน** ตารางคือ \`kev_profiles\` (ขีดล่าง) ส่วน URL คือ \`/thai-threat-news\` (ขีดกลาง)
-
-### ใช้เป็นข้อเช็กตอนรีวิว
-
-ไฟล์ใน \`src/usecases/\` ที่ไม่ลงท้ายด้วย \`UseCase.ts\` คือวางผิดที่หรือตั้งชื่อผิด ชั้นอื่นก็เช่นกัน แล็บด้านล่างแปลงกฎของไฟล์เป็นฟังก์ชัน
-
-*ที่มา: \`docs/team/standards/code-base-api.md\` (2026-12-11) เทียบกับ code ใน \`src/\`, \`package.json\` และ \`Dockerfile\`*`,
-        labs: [
-          {
-            id: "name-the-file-by-layer",
-            title: "Name the File by Layer",
-            instructions: 'Complete `isValidFileName` so it returns `true` only when `fileName` follows the naming rule for its `layer`: `controller` ends in `Controller.ts`, `usecase` in `UseCase.ts`, `service` in `Service.ts`, `repository` in `Repository.ts`, all PascalCase; `model` is a PascalCase name with **no** suffix (so `EventModel.ts` is invalid); `route` is lowercase kebab-case ending in `.routes.ts`; `helper` is camelCase.',
-            starterCode: `function isValidFileName(layer: string, fileName: string): boolean {
-  // TODO: layer is "controller" | "usecase" | "service" | "repository" | "model" | "route" | "helper"
-  return false;
-}`,
-            testCode: `check(isValidFileName("controller", "AiInsightController.ts"), true, "controller: <Entity>Controller.ts");
-check(isValidFileName("controller", "aiInsightController.ts"), false, "controller must be PascalCase");
-check(isValidFileName("usecase", "ForgotPasswordUseCase.ts"), true, "usecase: <Action><Entity>UseCase.ts");
-check(isValidFileName("usecase", "ForgotPasswordUsecase.ts"), false, "UseCase has a capital C");
-check(isValidFileName("service", "EventService.ts"), true, "service: <Entity>Service.ts");
-check(isValidFileName("repository", "EventRepository.ts"), true, "repository: <Entity>Repository.ts");
-check(isValidFileName("repository", "EventRepo.ts"), false, "repository suffix is spelled out");
-check(isValidFileName("model", "KevProfile.ts"), true, "model: entity name only");
-check(isValidFileName("model", "EventModel.ts"), false, "a model has no suffix");
-check(isValidFileName("model", "EventService.ts"), false, "a model is not a service");
-check(isValidFileName("route", "auth.routes.ts"), true, "route: <domain>.routes.ts");
-check(isValidFileName("route", "thai-threat-news.routes.ts"), true, "route domain is kebab-case");
-check(isValidFileName("route", "Auth.routes.ts"), false, "route domain is lowercase");
-check(isValidFileName("helper", "buildNewsCorpus.ts"), true, "helper: camelCase");
-check(isValidFileName("helper", "BuildNewsCorpus.ts"), false, "helper is not PascalCase");`,
-            hint: 'Build one regular expression per layer. The four suffix layers share a shape: `^[A-Z][A-Za-z0-9]*Controller\\.ts$`. A model must start with a capital and must not end in a layer word, so check it against the other suffixes.',
-            solution: `function isValidFileName(layer: string, fileName: string): boolean {
-  const pascal = "[A-Z][A-Za-z0-9]*";
-  const suffixes: Record<string, string> = { controller: "Controller", usecase: "UseCase", service: "Service", repository: "Repository" };
-  if (layer in suffixes) return new RegExp(\`^\${pascal}\${suffixes[layer]}\\\\.ts$\`).test(fileName);
-  if (layer === "model") return new RegExp(\`^\${pascal}\\\\.ts$\`).test(fileName) && !/(Controller|UseCase|Service|Repository|Model)\\.ts$/.test(fileName);
-  if (layer === "route") return /^[a-z]+(-[a-z]+)*\\.routes\\.ts$/.test(fileName);
-  if (layer === "helper") return /^[a-z][A-Za-z0-9]*\\.ts$/.test(fileName);
-  return false;
-}`,
-          },
-        ],
-      },
-      {
-        slug: "src-folder-map",
-        titleEn: "Folder Map of src/",
-        titleTh: "แผนที่โฟลเดอร์ใน src/",
-        order: 38,
-        sectionEn: "The Layer Chain",
-        sectionTh: "ห่วงโซ่ของเลเยอร์",
-        contentEn: `The seven layers live in \`routes/\`, \`controllers/\`, \`usecases/\`, \`services/\`, \`repositories/\` and \`models/\`. The rest of \`src/\` supports them. Knowing what each supporting folder is for stops you from putting code in the wrong place.
-
-| Folder | What it holds |
-| --- | --- |
-| \`routes/\` | \`health\`, \`public\`, and \`v1/\` with every versioned route |
-| \`schema/\` | inbound types in \`requests/\`, and the types of each layer in \`payloads/\` |
-| \`interfaces/\` | the shape of what the API sends back, grouped by topic |
-| \`middleware/\` | 7 files: auth and roles, cache headers, scheduled-job auth, rate limits, reCAPTCHA, logging, the error handler |
-| \`cron/\` | the entry points of the 7 scheduled jobs |
-| \`helper/<domain>/\` | pure business functions that read and write nothing. Only a Service may call them |
-| \`utils/\` | shared tools with no business meaning, and \`constants.ts\` |
-| \`config/\` | the one place that reads environment settings |
-| \`infrastructure/\` | connections to the outside, such as databases and starting the server |
-| \`errors/\` | every error type, all extending \`AppError\` |
-| \`abstracts/\` | base classes for Controller, UseCase and Service |
-| \`sequelize/\` | schema migrations and seed data, one set per database |
-
-### Two rules hidden in the table
-
-- **\`process.env\` is forbidden outside \`config/\`.** A Service, UseCase or middleware that needs a setting imports it from \`config/\`. This is the same rule as the "one env reader" lesson.
-- **A helper has no side effects.** If a function reads the database or calls an API, it is a Service or Repository method, not a helper.
-
-### Where logging happens
-
-The Repository layer records every statement it sends with \`Logger.debug\`. That is the one place a database call is logged, so a query is traceable without adding log lines in the layers above.
-
-*Source: \`docs/team/standards/code-base-api.md\` (2026-12-11), checked against the code in \`src/\`, \`package.json\` and \`Dockerfile\`.*`,
-        contentTh: `เจ็ดเลเยอร์อยู่ใน \`routes/\`, \`controllers/\`, \`usecases/\`, \`services/\`, \`repositories/\` และ \`models/\` ส่วนที่เหลือของ \`src/\` คอยสนับสนุน รู้ว่าโฟลเดอร์ช่วยแต่ละอันมีไว้ทำอะไร จะได้ไม่วาง code ผิดที่
+### 2. แผนที่โฟลเดอร์ใน \`src/\`
 
 | โฟลเดอร์ | เก็บอะไร |
 | --- | --- |
@@ -3149,70 +3136,14 @@ The Repository layer records every statement it sends with \`Logger.debug\`. Tha
 | \`interfaces/\` | รูปร่างของผลลัพธ์ที่ส่งกลับ แยกตามเรื่อง |
 | \`middleware/\` | 7 ไฟล์: ตรวจตัวตนและบทบาท หัวข้อ cache ตรวจสิทธิ์งานตามเวลา จำกัดความถี่ reCAPTCHA log และตัวจัดการ error |
 | \`cron/\` | จุดเริ่มของงานตามเวลา 7 งาน |
-| \`helper/<domain>/\` | ฟังก์ชันธุรกิจล้วน ไม่อ่านไม่เขียนอะไร เรียกได้จาก Service เท่านั้น |
 | \`utils/\` | เครื่องมือกลางที่ไม่ผูกกับธุรกิจ และ \`constants.ts\` |
-| \`config/\` | จุดเดียวที่อ่านค่าตั้งจากสภาพแวดล้อม |
 | \`infrastructure/\` | การเชื่อมต่อออกนอก เช่นฐานข้อมูล และการเปิด server |
 | \`errors/\` | ชนิด error ทั้งหมด สืบจาก \`AppError\` |
-| \`abstracts/\` | คลาสแม่ของ Controller, UseCase และ Service |
 | \`sequelize/\` | ไฟล์ปรับโครงสร้างฐานข้อมูลและข้อมูลตั้งต้น แยกตามฐาน |
 
-### สองกฎที่ซ่อนอยู่ในตาราง
+ห้ามใช้ \`process.env\` นอก \`config/\` ชั้น Repository บันทึกทุกคำสั่งที่ยิงด้วย \`Logger.debug\` จึงตามรอย query ได้โดยไม่ต้องเพิ่มบรรทัด log ในชั้นบน
 
-- **ห้ามใช้ \`process.env\` นอก \`config/\`** Service, UseCase หรือ middleware ที่ต้องใช้ค่าตั้งให้ import จาก \`config/\` เป็นกฎเดียวกับบทเรื่องจุดอ่าน env จุดเดียว
-- **helper ต้องไม่มีผลข้างเคียง** ฟังก์ชันที่อ่านฐานข้อมูลหรือเรียก API เป็น method ของ Service หรือ Repository ไม่ใช่ helper
-
-### log เกิดที่ไหน
-
-ชั้น Repository บันทึกทุกคำสั่งที่ยิงด้วย \`Logger.debug\` เป็นที่เดียวที่การเรียกฐานข้อมูลถูก log ทำให้ตามรอย query ได้โดยไม่ต้องเพิ่มบรรทัด log ในชั้นบน
-
-*ที่มา: \`docs/team/standards/code-base-api.md\` (2026-12-11) เทียบกับ code ใน \`src/\`, \`package.json\` และ \`Dockerfile\`*`,
-      },
-      {
-        slug: "daily-commands-and-commit-gate",
-        titleEn: "Daily Commands and the Commit Gate",
-        titleTh: "คำสั่งที่ใช้ทุกวัน และด่านตอน commit",
-        order: 39,
-        sectionEn: "Operations",
-        sectionTh: "การปฏิบัติการ",
-        contentEn: `Every contributor runs the same few commands. The one trap is a missing word.
-
-\`\`\`bash
-bun install
-bun run env:dev                  # fill .env with secrets from 1Password
-bun run db:secinsight:migrate    # migrate the secinsight database
-bun run db:misp:migrate          # migrate the misp database
-bun run dev                      # development server
-
-bun run test                     # Jest
-bun run test:all                 # Jest, normal and integration suites
-bun run lint:fix
-bun run typecheck
-\`\`\`
-
-### The trap: \`bun test\` is not \`bun run test\`
-
-\`bun test\` starts **Bun's own test runner**, not Jest. The project tests are written for Jest, so run \`bun run test\`. The \`run\` is not optional.
-
-### Node.js is still needed
-
-Bun runs the app, but Node.js 18 or newer must also be installed. The commit tools are started through \`npx\`.
-
-### What runs when you commit
-
-1. ESLint and Prettier on the staged \`.ts\` files.
-2. Prettier on staged \`.json\` and \`.md\` files.
-3. \`bun typecheck\`.
-4. A scan for secrets.
-
-The commit message must match \`<type>(<scope>): <subject>\`. A message in another shape is rejected.
-
-### The three gates before merge
-
-An automatic check (ESLint, SonarQube, a vulnerability scanner). The author reviews the change against the team rules. At least one other person approves. The commit hook is verified against the code. The three merge gates come from the document.
-
-*Source: \`docs/team/standards/code-base-api.md\` (2026-12-11), checked against the code in \`src/\`, \`package.json\` and \`Dockerfile\`.*`,
-        contentTh: `ทุกคนรันคำสั่งชุดเดียวกัน กับดักอย่างเดียวคือพิมพ์คำขาด
+### 3. คำสั่งที่ใช้ทุกวัน
 
 \`\`\`bash
 bun install
@@ -3220,95 +3151,138 @@ bun run env:dev                  # เติมค่าลับจาก 1Pass
 bun run db:secinsight:migrate    # ปรับโครงสร้างฐาน secinsight
 bun run db:misp:migrate          # ปรับโครงสร้างฐาน misp
 bun run dev                      # เปิด server สำหรับพัฒนา
-
 bun run test                     # Jest
 bun run test:all                 # Jest ทั้งชุดปกติและชุด integration
 bun run lint:fix
 bun run typecheck
 \`\`\`
 
-### กับดัก: \`bun test\` ไม่ใช่ \`bun run test\`
+**กับดัก:** \`bun test\` เปิดตัวทดสอบของ Bun เอง ไม่ใช่ Jest ให้ใช้ \`bun run test\` และต้องลง Node.js 18 ขึ้นไปด้วย เพราะเครื่องมือตรวจ commit เริ่มผ่าน \`npx\`
 
-\`bun test\` เปิด **ตัวทดสอบของ Bun เอง** ไม่ใช่ Jest เทสต์ของโปรเจกต์เขียนสำหรับ Jest ต้องใช้ \`bun run test\` คำว่า \`run\` ขาดไม่ได้
+### 4. กฎที่มาจากเอกสารอย่างเดียว
 
-### ยังต้องลง Node.js
+กฎเหล่านี้อยู่ในมาตรฐานของทีม ยังไม่มีใครยืนยันว่า code ทำตาม ให้ถือเป็นข้อกำหนดที่ต้องไปตรวจ
 
-Bun รันแอป แต่ต้องลง Node.js 18 ขึ้นไปไว้ด้วย เพราะเครื่องมือตรวจ commit เรียกผ่าน \`npx\`
+- ไฟล์อัปโหลด: ตรวจชนิดและขนาด สแกนมัลแวร์ เก็บในที่ไม่เปิดสาธารณะ ส่งกลับผ่านเส้นทางที่ตรวจสิทธิ์
+- ข้อมูลอ่อนไหวเข้ารหัสทั้งตอนส่งและตอนเก็บ
+- log ต้องไม่มีรหัสผ่าน token กุญแจ API หรือข้อมูลส่วนบุคคล
+- ข้อความ error ที่ส่งกลับต้องกลาง ๆ
+- ผู้ใช้เข้าถึงได้เฉพาะข้อมูลของตัวเอง เว้นแต่บทบาทผู้ดูแลให้สิทธิ์กว้างกว่า
+- การรวม code ต้องผ่านเครื่องตรวจอัตโนมัติ เจ้าของงานตรวจเอง และมีคนอื่นอนุมัติอย่างน้อย 1 คน
 
-### สิ่งที่ทำงานตอน commit
+กฎที่เคยเห็น code บังคับจริงคือข้อเท็จจริง กฎที่แค่อ่านเจอคือคำสัญญา ตอนรีวิวให้ถามว่าการสแกนมัลแวร์อยู่ตรงไหน และบรรทัดไหนเข้ารหัสฟิลด์นั้น
 
-1. ESLint และ Prettier กับไฟล์ \`.ts\` ที่เตรียมส่ง
-2. Prettier กับไฟล์ \`.json\` และ \`.md\` ที่เตรียมส่ง
-3. \`bun typecheck\`
-4. สแกนหารหัสลับ
+**ยังค้าง:** ตัวกั้นของ \`/external\` และเส้นทาง \`/users\` ที่ไม่ผ่าน \`authMiddleware\` อยู่ในไฟล์ route ที่ยังไม่มีใครเปิดดู เปิดดูแค่ 1 จาก 27 จุดที่เรียก \`EmailService\` ยังไม่ได้เทียบการตั้งค่าฐานข้อมูลของชุด integration package \`cron\` ยังอยู่ใน dependency แต่ไม่มีไฟล์ import เลขเอกสารบันทึกการตัดสินใจ \`0040\` และ \`0041\` ซ้ำกันอย่างละ 2 ฉบับ และ \`docs/team/server-side/project-structure.md\` กับ \`docs/team/standards/README.md\` ไม่ตรงกับ code
 
-ข้อความ commit ต้องเป็นรูปแบบ \`<type>(<scope>): <subject>\` รูปแบบอื่นถูกปฏิเสธ
+### 5. แล็บ
 
-### สามด่านก่อนรวม code
+แล็บเดียว ห้าข้อ หนึ่งข้อต่อหนึ่งหัวข้อ: ชื่อไฟล์ รูปแบบตัวอักษร โฟลเดอร์ คำสั่ง และสถานะของกฎ
 
-เครื่องตรวจอัตโนมัติ (ESLint, SonarQube, ตัวสแกนช่องโหว่) เจ้าของงานตรวจงานตัวเองเทียบกับกฎทีม และคนอื่นอย่างน้อย 1 คนอนุมัติ ตัวตรวจตอน commit ตรวจกับ code แล้ว ส่วนสามด่านก่อนรวมมาจากเอกสาร
+*ที่มา: \`docs/team/standards/code-base-api.md\` (2026-12-11) ส่วนที่ 1 ถึง 3 ตรวจกับ \`src/\`, \`package.json\` และ \`Dockerfile\` แล้ว ส่วนที่ 4 ยังไม่ได้ตรวจ*`,
+        labs: [
+          {
+            id: "standards-audit",
+            title: "Standards Audit",
+            instructions: "Complete the five functions so they follow the standards in this lesson. `isValidFileName(layer, fileName)`: `controller`, `usecase`, `service`, `repository` need PascalCase plus their suffix (`Controller.ts`, `UseCase.ts`, `Service.ts`, `Repository.ts`); `model` is PascalCase with no layer suffix; `route` is lowercase kebab-case ending in `.routes.ts`; `helper` is camelCase. `caseFor(kind)`: the case style of `folder`, `helperFolder`, `table`, `url`, `class`, `variable`. `homeFolder(item)`: where `scheduled job entry`, `error type`, `response shape`, `request validation type`, `payload type`, `migration`, `database connection` and `rate limiter` live. `fixCommand(cmd)`: turn `bun test...` into `bun run test...` and leave other commands alone. `ruleStatus(rule)`: `verified` or `document-only`.",
+            starterCode: `function isValidFileName(layer: string, fileName: string): boolean {
+  // layer: "controller" | "usecase" | "service" | "repository" | "model" | "route" | "helper"
+  return false;
+}
 
-*ที่มา: \`docs/team/standards/code-base-api.md\` (2026-12-11) เทียบกับ code ใน \`src/\`, \`package.json\` และ \`Dockerfile\`*`,
-      },
-      {
-        slug: "rules-documented-not-yet-verified",
-        titleEn: "Security Rules That Come From the Document Only",
-        titleTh: "กฎความปลอดภัยที่มาจากเอกสารอย่างเดียว",
-        order: 40,
-        sectionEn: "Operations",
-        sectionTh: "การปฏิบัติการ",
-        contentEn: `Most rules in this course were checked against the code. These were not. They are written in the team standard, and nobody has yet confirmed that the code does them. Treat them as requirements to verify, not as facts about the system.
+function caseFor(kind: string): string {
+  // "kebab-case" | "camelCase" | "snake_case" | "PascalCase"
+  return "";
+}
 
-### The rules
+function homeFolder(item: string): string {
+  // e.g. "src/cron/"
+  return "";
+}
 
-- **Uploaded files.** Check the type and size, scan for malware, store them where the public cannot reach, and serve them through a route that checks permission.
-- **Sensitive data** is encrypted in transit and at rest.
-- **Logs never contain** passwords, tokens, API keys or personal data.
-- **Error messages sent back are neutral.** They do not reveal internal details.
-- **Secrets are never in code.** The template is the \`1pw.<environment>.env\` file, filled from 1Password by \`bun run env:dev\`.
-- **Identity values from a request cannot be trusted.** A UseCase reloads the real values from the database.
-- **A user reaches only their own data**, unless an admin role grants more.
+function fixCommand(cmd: string): string {
+  return cmd;
+}
 
-### Why the line matters
+function ruleStatus(rule: string): string {
+  // "verified" | "document-only"
+  return "";
+}`,
+            testCode: `check(isValidFileName("controller", "AiInsightController.ts"), true, "controller: <Entity>Controller.ts");
+check(isValidFileName("controller", "aiInsightController.ts"), false, "controller is PascalCase");
+check(isValidFileName("usecase", "ForgotPasswordUseCase.ts"), true, "usecase: <Action><Entity>UseCase.ts");
+check(isValidFileName("usecase", "ForgotPasswordUsecase.ts"), false, "UseCase has a capital C");
+check(isValidFileName("service", "EventService.ts"), true, "service suffix");
+check(isValidFileName("repository", "EventRepository.ts"), true, "repository suffix");
+check(isValidFileName("repository", "EventRepo.ts"), false, "repository is spelled out");
+check(isValidFileName("model", "KevProfile.ts"), true, "model: entity name only");
+check(isValidFileName("model", "EventModel.ts"), false, "a model has no suffix");
+check(isValidFileName("model", "EventService.ts"), false, "a model is not a service");
+check(isValidFileName("route", "thai-threat-news.routes.ts"), true, "route domain is kebab-case");
+check(isValidFileName("route", "Auth.routes.ts"), false, "route domain is lowercase");
+check(isValidFileName("helper", "buildNewsCorpus.ts"), true, "helper: camelCase");
+check(isValidFileName("helper", "BuildNewsCorpus.ts"), false, "helper is not PascalCase");
 
-A rule you have seen enforced in code is a fact. A rule you have only read is a promise. When you review a change, ask for evidence of the second kind: where is the malware scan, which line encrypts this field?
+check(caseFor("folder"), "kebab-case", "folders are kebab-case");
+check(caseFor("helperFolder"), "camelCase", "src/helper/ folders are camelCase");
+check(caseFor("table"), "snake_case", "tables are snake_case");
+check(caseFor("url"), "kebab-case", "URLs are kebab-case");
+check(caseFor("class"), "PascalCase", "classes are PascalCase");
+check(caseFor("variable"), "camelCase", "variables are camelCase");
 
-### Still open after the last check
+check(homeFolder("scheduled job entry"), "src/cron/", "cron entry points");
+check(homeFolder("error type"), "src/errors/", "error types");
+check(homeFolder("response shape"), "src/interfaces/", "response shapes");
+check(homeFolder("request validation type"), "src/schema/requests/", "request types");
+check(homeFolder("payload type"), "src/schema/payloads/", "payload types");
+check(homeFolder("migration"), "src/sequelize/", "migrations");
+check(homeFolder("database connection"), "src/infrastructure/", "connections");
+check(homeFolder("rate limiter"), "src/middleware/", "rate limiter");
 
-- The \`/external\` guards, and the \`/users\` routes that skip \`authMiddleware\`, live in route files that were not opened.
-- Only one of the 27 places that call \`EmailService\` was read, so "send the email after the database write succeeds" is confirmed for that one.
-- The integration test suite is documented as using a real database. Its setup was not compared.
-- The \`cron\` package is still a dependency, but no file imports it.
-- Two pairs of decision records in \`docs/adr/\` share a number: \`0040\` and \`0041\`.
-- Two neighbouring documents disagree with the code: \`docs/team/server-side/project-structure.md\` and \`docs/team/standards/README.md\`.
+check(fixCommand("bun test"), "bun run test", "bun test is Bun's runner, not Jest");
+check(fixCommand("bun test:all"), "bun run test:all", "the same trap with a suffix");
+check(fixCommand("bun run test"), "bun run test", "already correct");
+check(fixCommand("bun run lint:fix"), "bun run lint:fix", "other commands are untouched");
 
-*Source: \`docs/team/standards/code-base-api.md\` (2026-12-11). These rules come from the document. They have not been checked against the code.*`,
-        contentTh: `กฎส่วนใหญ่ในคอร์สนี้ตรวจกับ code แล้ว แต่กฎเหล่านี้ยังไม่ได้ตรวจ มันเขียนอยู่ในมาตรฐานของทีม และยังไม่มีใครยืนยันว่า code ทำตามจริง ให้ถือเป็นข้อกำหนดที่ต้องไปตรวจ ไม่ใช่ข้อเท็จจริงของระบบ
+check(ruleStatus("naming table"), "verified", "checked against the code");
+check(ruleStatus("folder map"), "verified", "checked against the code");
+check(ruleStatus("commit hook"), "verified", "checked against the code");
+check(ruleStatus("malware scan of uploads"), "document-only", "not checked");
+check(ruleStatus("encryption at rest"), "document-only", "not checked");
+check(ruleStatus("one approval before merge"), "document-only", "not checked");`,
+            hint: "Use a lookup object for `caseFor`, `homeFolder` and `ruleStatus`. For `fixCommand`, only a command that starts with `bun test` needs the `run` inserted. Build one regular expression per layer for the file names; a model must start with a capital and must not end in another layer's suffix.",
+            solution: `function isValidFileName(layer: string, fileName: string): boolean {
+  const pascal = "[A-Z][A-Za-z0-9]*";
+  const suffixes: Record<string, string> = { controller: "Controller", usecase: "UseCase", service: "Service", repository: "Repository" };
+  if (layer in suffixes) return new RegExp(\`^\${pascal}\${suffixes[layer]}\\\\.ts$\`).test(fileName);
+  if (layer === "model") return new RegExp(\`^\${pascal}\\\\.ts$\`).test(fileName) && !/(Controller|UseCase|Service|Repository|Model)\\.ts$/.test(fileName);
+  if (layer === "route") return /^[a-z]+(-[a-z]+)*\\.routes\\.ts$/.test(fileName);
+  if (layer === "helper") return /^[a-z][A-Za-z0-9]*\\.ts$/.test(fileName);
+  return false;
+}
 
-### กฎ
+function caseFor(kind: string): string {
+  const map: Record<string, string> = { folder: "kebab-case", helperFolder: "camelCase", table: "snake_case", url: "kebab-case", class: "PascalCase", variable: "camelCase" };
+  return map[kind] ?? "";
+}
 
-- **ไฟล์อัปโหลด** ตรวจชนิดและขนาด สแกนมัลแวร์ เก็บในที่ไม่เปิดสาธารณะ และส่งกลับผ่านเส้นทางที่ตรวจสิทธิ์
-- **ข้อมูลอ่อนไหว** เข้ารหัสทั้งตอนส่งและตอนเก็บ
-- **log ต้องไม่มี** รหัสผ่าน token กุญแจ API หรือข้อมูลส่วนบุคคล
-- **ข้อความ error ที่ส่งกลับต้องกลาง ๆ** ไม่เผยรายละเอียดภายใน
-- **ห้ามฝังรหัสลับใน code** แม่แบบคือไฟล์ \`1pw.<environment>.env\` เติมค่าจาก 1Password ด้วย \`bun run env:dev\`
-- **ค่าตัวตนที่มากับ request เชื่อไม่ได้** UseCase ต้องดึงค่าจริงจากฐานข้อมูลใหม่
-- **ผู้ใช้เข้าถึงได้เฉพาะข้อมูลของตัวเอง** เว้นแต่บทบาทผู้ดูแลให้สิทธิ์กว้างกว่า
+function homeFolder(item: string): string {
+  const map: Record<string, string> = {
+    "scheduled job entry": "src/cron/", "error type": "src/errors/", "response shape": "src/interfaces/",
+    "request validation type": "src/schema/requests/", "payload type": "src/schema/payloads/",
+    "migration": "src/sequelize/", "database connection": "src/infrastructure/", "rate limiter": "src/middleware/",
+  };
+  return map[item] ?? "";
+}
 
-### ทำไมเส้นแบ่งนี้สำคัญ
+function fixCommand(cmd: string): string {
+  return cmd.replace(/^bun test/, "bun run test");
+}
 
-กฎที่เคยเห็นว่า code บังคับจริงคือข้อเท็จจริง กฎที่แค่อ่านเจอคือคำสัญญา ตอนรีวิวให้ขอหลักฐานแบบหลัง: การสแกนมัลแวร์อยู่ตรงไหน บรรทัดไหนเข้ารหัสฟิลด์นี้
-
-### ยังค้างหลังการตรวจครั้งล่าสุด
-
-- ตัวกั้นของ \`/external\` และเส้นทาง \`/users\` ที่ไม่ผ่าน \`authMiddleware\` อยู่ในไฟล์ route ที่ยังไม่ได้เปิดดู
-- เปิดดูแค่ 1 จาก 27 จุดที่เรียก \`EmailService\` ข้อ "ส่งอีเมลหลังเขียนฐานข้อมูลสำเร็จ" จึงยืนยันได้แค่จุดนั้น
-- เอกสารบอกว่าชุด integration ทดสอบกับฐานข้อมูลจริง ยังไม่ได้เทียบการตั้งค่า
-- package \`cron\` ยังอยู่ใน dependency แต่ไม่มีไฟล์ import
-- เลขเอกสารบันทึกการตัดสินใจใน \`docs/adr/\` ซ้ำกัน 2 คู่: \`0040\` และ \`0041\`
-- เอกสารข้างเคียง 2 ไฟล์ไม่ตรงกับ code: \`docs/team/server-side/project-structure.md\` และ \`docs/team/standards/README.md\`
-
-*ที่มา: \`docs/team/standards/code-base-api.md\` (2026-12-11) กฎเหล่านี้มาจากเอกสาร ยังไม่ได้ตรวจกับ code*`,
+function ruleStatus(rule: string): string {
+  return ["naming table", "folder map", "commit hook"].includes(rule) ? "verified" : "document-only";
+}`,
+          },
+        ],
       },
     ],
   };

@@ -17,10 +17,10 @@ const th: Record<string, LabTh> = {
     instructions: "เติม `hasMigrations` ให้รับสตริงการเรียก `SequelizeConnection.getClient(...)` (ตามที่ปรากฏใน `src/models/index.ts`) แล้วคืน `true` เฉพาะ connection `secinsight` ตามกฎของบทเรียนนี้ที่ว่า `secinsight` ใช้ migration ส่วน `misp` ไม่ใช้",
     hint: "ชื่อ connection ทั้งสองต่างกันที่มีคำว่า \"secinsight\" หรือไม่ ใช้ `getClientCall.includes('secinsightConnection')` ก็พอ",
   },
-  "name-the-file-by-layer": {
-    title: 'ตั้งชื่อไฟล์ตามเลเยอร์',
-    instructions: 'เติม `isValidFileName` ให้คืน `true` เฉพาะเมื่อ `fileName` ตรงกับกฎตั้งชื่อของ `layer` นั้น: `controller` ลงท้าย `Controller.ts`, `usecase` ลงท้าย `UseCase.ts`, `service` ลงท้าย `Service.ts`, `repository` ลงท้าย `Repository.ts` โดยทั้งหมดเป็น PascalCase; `model` เป็นชื่อ PascalCase ที่ **ไม่มี** คำต่อท้าย (`EventModel.ts` จึงผิด); `route` เป็นตัวพิมพ์เล็กแบบ kebab-case ลงท้าย `.routes.ts`; `helper` เป็น camelCase',
-    hint: 'สร้าง regular expression หนึ่งตัวต่อหนึ่งเลเยอร์ สี่เลเยอร์ที่มีคำต่อท้ายมีรูปร่างเหมือนกัน: `^[A-Z][A-Za-z0-9]*Controller\\.ts$` ส่วน model ต้องขึ้นต้นด้วยตัวพิมพ์ใหญ่และต้องไม่ลงท้ายด้วยคำของเลเยอร์อื่น',
+  "standards-audit": {
+    title: "ตรวจมาตรฐาน",
+    instructions: "เติมห้าฟังก์ชันให้ตรงกับมาตรฐานในบทนี้ `isValidFileName(layer, fileName)`: `controller`, `usecase`, `service`, `repository` ต้องเป็น PascalCase พร้อมคำลงท้าย (`Controller.ts`, `UseCase.ts`, `Service.ts`, `Repository.ts`); `model` เป็น PascalCase ไม่มีคำลงท้ายของเลเยอร์; `route` เป็น kebab-case ตัวพิมพ์เล็กลงท้าย `.routes.ts`; `helper` เป็น camelCase `caseFor(kind)`: รูปแบบตัวอักษรของ `folder`, `helperFolder`, `table`, `url`, `class`, `variable` `homeFolder(item)`: ที่อยู่ของ `scheduled job entry`, `error type`, `response shape`, `request validation type`, `payload type`, `migration`, `database connection`, `rate limiter` `fixCommand(cmd)`: เปลี่ยน `bun test...` เป็น `bun run test...` คำสั่งอื่นไม่แตะ `ruleStatus(rule)`: `verified` หรือ `document-only`",
+    hint: "ใช้ object lookup สำหรับ `caseFor`, `homeFolder` และ `ruleStatus` ส่วน `fixCommand` เติม `run` เฉพาะคำสั่งที่ขึ้นต้นด้วย `bun test` ชื่อไฟล์ใช้ regular expression หนึ่งตัวต่อเลเยอร์ model ต้องขึ้นต้นด้วยตัวพิมพ์ใหญ่และไม่ลงท้ายด้วยคำของเลเยอร์อื่น",
   },
 };
 
