@@ -76,7 +76,9 @@ export const updateUser = wrap(async (req, res) => {
 });
 
 export const deleteUser = wrap(async (req, res) => {
-  await admin.deleteUser(req.user!, idParam(req));
+  const password = req.body?.password;
+  if (typeof password !== "string" || !password) throw new BadRequestError("Enter your password to delete a user");
+  await admin.deleteUser(req.user!, idParam(req), password);
   res.status(204).end();
 });
 

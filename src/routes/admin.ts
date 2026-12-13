@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requireAuth, requirePermission } from "../middlewares/auth.middleware";
 import * as c from "../controllers/AdminController";
+import { reauthRateLimiter } from "../middlewares/rateLimit.middleware";
 
 export const adminRouter = Router();
 
@@ -22,7 +23,8 @@ adminRouter.get("/admin/overview", anyAdmin, c.overview);
 adminRouter.get("/admin/users", users, c.listUsers);
 adminRouter.post("/admin/users", users, c.createUser);
 adminRouter.patch("/admin/users/:id", users, c.updateUser);
-adminRouter.delete("/admin/users/:id", users, c.deleteUser);
+// Needs the acting admin's password in the body; only wrong guesses count toward the limit.
+adminRouter.delete("/admin/users/:id", users, reauthRateLimiter, c.deleteUser);
 // Replaces the user's course assignments. A course with at least one assignment becomes
 // restricted to the assigned users (and SYSTEM_ADMIN).
 adminRouter.put("/admin/users/:id/courses", users, c.setUserCourses);
