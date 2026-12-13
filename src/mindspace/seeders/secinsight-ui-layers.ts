@@ -2,7 +2,7 @@ import type { SeedCourse } from "./types";
 
 const course: SeedCourse = {
     slug: "secinsight-ui-layers",
-    title: "SecInsight UI: Tracing the Codebase by Layers",
+    title: "SecInsight UI",
     descriptionEn: `The frontend counterpart to the SecInsight API course (Nuxt 3 / Vue 3 / Pinia). Every path, snippet, and line number was checked against real source -- nothing guessed. The first 8 lessons are onboarding; the last 5 are advanced (CSR-only architecture, the module-level modal resolver, the reCAPTCHA load sequence, and a real security boundary + debt audit, not just theory).`,
     descriptionTh: `คู่ฉบับของคอร์ส SecInsight API สำหรับฝั่ง frontend (Nuxt 3 / Vue 3 / Pinia) ทุกข้อความ, path, บรรทัดโค้ดเช็กกับ source จริงมาแล้ว -- ไม่มีอะไรเดา 8 บทเรียนแรกคือ onboarding ส่วน 5 บทเรียนสุดท้ายคือ advanced (CSR-only architecture, modal resolver ระดับ module, ลำดับการโหลด reCAPTCHA, และ security boundary + audit หาหนี้ทางเทคนิคจริงในโค้ด ไม่ใช่แค่ทฤษฎี)`,
     published: false,
