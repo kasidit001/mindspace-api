@@ -56,7 +56,7 @@ function loadMigration(name: string): MigrationModule {
   return require(path.join(MIGRATIONS_DIR, name)) as MigrationModule;
 }
 
-export async function up(): Promise<void> {
+async function up(): Promise<void> {
   await ensureMetaTable();
   const applied = await appliedNames();
   const pending = migrationFiles().filter((f) => !applied.has(f));
@@ -155,10 +155,7 @@ async function main(): Promise<void> {
   await sequelize.close();
 }
 
-// Only run the CLI when this file is the entry point, so index.ts can import `up` without side effects.
-if (import.meta.main) {
-  main().catch((err) => {
-    console.error("[migrate] Failed:", err);
-    process.exit(1);
-  });
-}
+main().catch((err) => {
+  console.error("[migrate] Failed:", err);
+  process.exit(1);
+});
