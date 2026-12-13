@@ -4,7 +4,7 @@ import { listProgress as listProgressUseCase } from "../usecases/progress/ListPr
 
 export async function completeLesson(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const progress = await completeLessonUseCase(req.user!.id, req.params.id!);
+    const progress = await completeLessonUseCase(req.user!.id, req.params.id!, req.user!.role);
     res.json(progress);
   } catch (err) {
     next(err);

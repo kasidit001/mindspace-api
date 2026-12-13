@@ -1,5 +1,6 @@
 import { QueryTypes } from "sequelize";
 import sequelize from "../config/database";
+import { accessReplacements, accessSql, type Viewer } from "../utils/courseAccess";
 import type { SearchResultRow } from "../interfaces/search.interface";
 
 /**
@@ -7,7 +8,7 @@ import type { SearchResultRow } from "../interfaces/search.interface";
  * for the Cmd+K spotlight search. English-only — see src/routes/search.ts note on why Thai
  * content isn't indexed here.
  */
-export async function searchLessons(q: string): Promise<SearchResultRow[]> {
+export async function searchLessons(q: string, viewer: Viewer): Promise<SearchResultRow[]> {
   const rows = await sequelize.query<{
     id: string;
     title: string;
@@ -30,10 +31,11 @@ export async function searchLessons(q: string): Promise<SearchResultRow[]> {
        FROM lessons l
        JOIN courses c ON c.id = l.course_id
       WHERE c.published = true
+        AND ${accessSql("c.id")}
         AND to_tsvector('english', l.title_en || ' ' || l.content_en) @@ plainto_tsquery('english', :q)
       ORDER BY rank DESC
       LIMIT 20`,
-    { replacements: { q }, type: QueryTypes.SELECT }
+    { replacements: { q, ...accessReplacements(viewer) }, type: QueryTypes.SELECT }
   );
 
   return rows.map((r) => ({

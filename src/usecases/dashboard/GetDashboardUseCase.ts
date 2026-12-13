@@ -1,5 +1,6 @@
 import * as courseService from "../../services/course.service";
 import * as progressService from "../../services/progress.service";
+import { viewerFrom } from "../../utils/courseAccess";
 import type { Course } from "../../models/Course";
 import type { Lesson } from "../../models/Lesson";
 import type { Progress } from "../../models/Progress";
@@ -163,9 +164,9 @@ function getBadges(ctx: BadgeContext): { recentBadge: DashboardBadge | null; nex
   return { recentBadge, nextBadge };
 }
 
-export async function getDashboard(userId: string): Promise<DashboardResponse> {
+export async function getDashboard(userId: string, role: string): Promise<DashboardResponse> {
   const [courses, progress] = await Promise.all([
-    courseService.listCourses() as unknown as Promise<CourseWithLessons[]>,
+    courseService.listCourses(viewerFrom({ id: userId, role }), false) as unknown as Promise<CourseWithLessons[]>,
     progressService.listProgress(userId) as unknown as Promise<ProgressWithLessonId[]>,
   ]);
 

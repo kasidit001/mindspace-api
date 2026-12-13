@@ -1,5 +1,6 @@
 import * as courseService from "../../services/course.service";
+import type { Viewer } from "../../utils/courseAccess";
 
-export function listCourses(isSystemAdmin = false) {
-  return courseService.listCourses(isSystemAdmin);
+export function listCourses(viewer: Viewer) {
+  return courseService.listCourses(viewer);
 }

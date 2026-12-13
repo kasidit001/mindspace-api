@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { QueryTypes } from "sequelize";
 import sequelize from "../config/database";
+import { accessReplacements, accessSql, type Viewer } from "../utils/courseAccess";
 import type { InsertChunkData, SimilarChunkRow } from "../interfaces/embedding.interface";
 
 /** pgvector expects a "[0.1,0.2,...]" text literal, cast to ::vector in SQL. */
@@ -32,7 +33,7 @@ export function deleteByLessonId(lessonId: string): Promise<unknown> {
 }
 
 /** Returns the top-k lesson_embeddings rows closest to `queryVector` (cosine distance). */
-export async function findSimilarChunks(queryVector: number[], k: number): Promise<SimilarChunkRow[]> {
+export async function findSimilarChunks(queryVector: number[], k: number, viewer: Viewer): Promise<SimilarChunkRow[]> {
   const rows = await sequelize.query<{
     content: string;
     chunk_index: number;
@@ -53,10 +54,11 @@ export async function findSimilarChunks(queryVector: number[], k: number): Promi
        JOIN lessons l ON l.id = le.lesson_id
        JOIN courses c ON c.id = l.course_id
       WHERE c.published = true
+        AND ${accessSql("c.id")}
       ORDER BY distance ASC
       LIMIT :k`,
     {
-      replacements: { queryEmbedding: toVectorLiteral(queryVector), k },
+      replacements: { queryEmbedding: toVectorLiteral(queryVector), k, ...accessReplacements(viewer) },
       type: QueryTypes.SELECT,
     }
   );

@@ -1,10 +1,12 @@
 import { QueryTypes } from "sequelize";
 import sequelize from "../config/database";
+import { Op } from "sequelize";
 import { Course, Lesson, Tag } from "../models";
+import { accessLiteral, accessReplacements, accessSql, type Viewer } from "../utils/courseAccess";
 import type { FeaturedCourseRow } from "../interfaces/course.interface";
 
 /** Course overview + lesson counts, for the landing-page hero. Top 6, oldest first. */
-export async function findFeaturedWithLessonCounts(): Promise<FeaturedCourseRow[]> {
+export async function findFeaturedWithLessonCounts(viewer: Viewer): Promise<FeaturedCourseRow[]> {
   const rows = await sequelize.query<{
     id: string;
     title: string;
@@ -17,10 +19,11 @@ export async function findFeaturedWithLessonCounts(): Promise<FeaturedCourseRow[
        FROM courses c
        LEFT JOIN lessons l ON l.course_id = c.id
       WHERE c.published = true
+        AND ${accessSql("c.id")}
       GROUP BY c.id
       ORDER BY c."createdAt" ASC
       LIMIT 6`,
-    { type: QueryTypes.SELECT }
+    { type: QueryTypes.SELECT, replacements: accessReplacements(viewer) }
   );
 
   return rows.map((r) => ({
@@ -35,9 +38,11 @@ export async function findFeaturedWithLessonCounts(): Promise<FeaturedCourseRow[
 
 // `includeUnpublished` exists so a SYSTEM_ADMIN can browse their own draft
 // courses — the default (false) keeps the public catalog behavior unchanged.
-export function findAllWithLessons(includeUnpublished = false) {
+export function findAllWithLessons(viewer: Viewer, includeUnpublished = viewer.isAdmin) {
   return Course.findAll({
-    where: includeUnpublished ? {} : { published: true },
+    where: {
+      [Op.and]: [includeUnpublished ? {} : { published: true }, accessLiteral('"Course"."id"', viewer)],
+    },
     include: [
       {
         model: Lesson,
