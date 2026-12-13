@@ -7,7 +7,7 @@ import { accessLiteral, type Viewer } from "../utils/courseAccess";
 // unpublished draft comes back as not-found here, same as a lesson that doesn't
 // exist at all, rather than leaking that a draft course exists. `includeUnpublished`
 // lifts that for a SYSTEM_ADMIN browsing their own drafts.
-export function findByIdWithCourse(id: string, viewer: Viewer, includeUnpublished = viewer.isAdmin) {
+export function findByIdWithCourse(id: number, viewer: Viewer, includeUnpublished = viewer.isAdmin) {
   return Lesson.findByPk(id, {
     include: [
       {

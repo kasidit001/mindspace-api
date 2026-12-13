@@ -13,7 +13,7 @@ export function findVisibleByArea(area?: MenuArea) {
   });
 }
 
-export function findById(id: string) {
+export function findById(id: number) {
   return MenuItem.findByPk(id);
 }
 
@@ -29,6 +29,6 @@ export async function maxSortOrder(area: string): Promise<number> {
   return ((await MenuItem.max("sortOrder", { where: { area } })) as number | null) ?? 0;
 }
 
-export async function setOrder(ids: string[]): Promise<void> {
+export async function setOrder(ids: number[]): Promise<void> {
   await Promise.all(ids.map((id, i) => MenuItem.update({ sortOrder: (i + 1) * 10 }, { where: { id } })));
 }

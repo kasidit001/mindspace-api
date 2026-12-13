@@ -8,7 +8,7 @@ import type { FeaturedCourseRow } from "../interfaces/course.interface";
 /** Course overview + lesson counts, for the landing-page hero. Top 6, oldest first. */
 export async function findFeaturedWithLessonCounts(viewer: Viewer): Promise<FeaturedCourseRow[]> {
   const rows = await sequelize.query<{
-    id: string;
+    id: number;
     title: string;
     slug: string;
     description_en: string | null;

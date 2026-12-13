@@ -1,5 +1,5 @@
 export interface FeaturedCourseRow {
-  id: string;
+  id: number;
   title: string;
   slug: string;
   descriptionEn: string | null;

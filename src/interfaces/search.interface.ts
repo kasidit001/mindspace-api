@@ -1,5 +1,5 @@
 export interface SearchResultRow {
-  lessonId: string;
+  lessonId: number;
   title: string;
   slug: string;
   courseTitle: string;

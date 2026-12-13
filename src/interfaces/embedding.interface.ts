@@ -1,5 +1,5 @@
 export interface InsertChunkData {
-  lessonId: string;
+  lessonId: number;
   chunkIndex: number;
   content: string;
   model: string;
@@ -10,7 +10,7 @@ export interface SimilarChunkRow {
   content: string;
   chunkIndex: number;
   distance: number;
-  lessonId: string;
+  lessonId: number;
   lessonTitle: string;
   lessonSlug: string;
   courseTitle: string;

@@ -1,7 +1,7 @@
 export interface AskResult {
   answer: string;
   references: Array<{
-    lessonId: string;
+    lessonId: number;
     lessonTitle: string;
     lessonSlug: string;
     courseTitle: string;

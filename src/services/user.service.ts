@@ -17,10 +17,14 @@ export function linkGoogleSub(user: Parameters<typeof userRepository.linkGoogleS
   return userRepository.linkGoogleSub(user, googleSub);
 }
 
-export function findByIdWithRole(id: string) {
+export function findByIdWithRole(id: number) {
   return userRepository.findByIdWithRole(id);
 }
 
 export function createUser(data: CreateUserData) {
   return userRepository.create(data);
+}
+
+export function updateUser(user: Parameters<typeof userRepository.update>[0], fields: Parameters<typeof userRepository.update>[1]) {
+  return userRepository.update(user, fields);
 }

@@ -9,7 +9,7 @@ import { User } from "./User";
  * authenticated user (see src/middlewares/auth.middleware.ts requireAuth).
  */
 export class Progress extends Model<InferAttributes<Progress>, InferCreationAttributes<Progress>> {
-  declare id: CreationOptional<string>;
+  declare id: CreationOptional<number>;
   declare userId: ForeignKey<User["id"]>;
   declare lessonId: ForeignKey<Lesson["id"]>;
   declare completed: CreationOptional<boolean>;
@@ -21,17 +21,17 @@ export class Progress extends Model<InferAttributes<Progress>, InferCreationAttr
 Progress.init(
   {
     id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
       primaryKey: true,
     },
     userId: {
-      type: DataTypes.UUID,
+      type: DataTypes.INTEGER,
       allowNull: false,
       field: "user_id",
     },
     lessonId: {
-      type: DataTypes.UUID,
+      type: DataTypes.INTEGER,
       allowNull: false,
       field: "lesson_id",
     },

@@ -12,7 +12,7 @@ import sequelize from "../config/database";
 import type { Tag } from "./Tag";
 
 export class Course extends Model<InferAttributes<Course>, InferCreationAttributes<Course>> {
-  declare id: CreationOptional<string>;
+  declare id: CreationOptional<number>;
   declare title: string;
   declare slug: string;
   // Thai is an optional translation layered on English — API/frontend fall back to
@@ -32,15 +32,15 @@ export class Course extends Model<InferAttributes<Course>, InferCreationAttribut
   // at the bottom of Tag.ts — typed here (unlike every other association in this
   // codebase, see CLAUDE.md's note on that pre-existing gap) since this one's new.
   declare tags?: NonAttribute<Tag[]>;
-  declare addTag: BelongsToManyAddAssociationMixin<Tag, string>;
+  declare addTag: BelongsToManyAddAssociationMixin<Tag, number>;
   declare getTags: BelongsToManyGetAssociationsMixin<Tag>;
 }
 
 Course.init(
   {
     id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
       primaryKey: true,
     },
     title: {

@@ -19,6 +19,6 @@ export async function findOrCreateByName(name: string) {
   return tagRepository.create({ name, slug: slugify(name) });
 }
 
-export function attachToCourse(courseId: string, tagId: string) {
+export function attachToCourse(courseId: number, tagId: number) {
   return tagRepository.attachToCourse(courseId, tagId);
 }

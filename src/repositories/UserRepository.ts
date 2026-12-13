@@ -17,7 +17,7 @@ export function linkGoogleSub(user: User, googleSub: string) {
   return user.update({ googleSub });
 }
 
-export function findByIdWithRole(id: string) {
+export function findByIdWithRole(id: number) {
   return User.findByPk(id, { include: [{ model: Role, as: "role" }] });
 }
 

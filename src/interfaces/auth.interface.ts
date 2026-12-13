@@ -16,6 +16,13 @@ export interface AuthResult {
   user: AuthUser;
 }
 
+export interface ChangePasswordInput {
+  userId: number;
+  /** Required only when the account already has a password. */
+  currentPassword?: string;
+  newPassword: string;
+}
+
 export interface GoogleLoginInput {
   idToken: string;
 }

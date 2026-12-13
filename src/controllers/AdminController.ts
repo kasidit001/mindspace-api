@@ -6,9 +6,9 @@ import * as menus from "../usecases/admin/AdminMenuUseCases";
 import * as settings from "../usecases/admin/AdminSettingsUseCases";
 import { PERMISSIONS } from "../utils/permissions";
 import { BadRequestError } from "../utils/errors";
+import { isId, toId } from "../utils/ids";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MIN_PASSWORD = 6;
 const CONTENT_TYPES = ["article", "video", "advlab", "ctf"];
 
@@ -23,24 +23,14 @@ function optText(v: unknown, field: string, max = 100000): string | null | undef
   return v;
 }
 
-function isUuid(v: unknown): v is string {
-  return typeof v === "string" && UUID_RE.test(v);
-}
-
-function idParam(req: Request, name = "id"): string {
-  const id = req.params[name];
-  if (!isUuid(id)) throw new BadRequestError("Invalid id");
+function idParam(req: Request, name = "id"): number {
+  const id = toId(req.params[name]);
+  if (id === null) throw new BadRequestError("Invalid id");
   return id;
 }
 
-function roleIdParam(req: Request): number {
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id) || id < 1) throw new BadRequestError("Invalid id");
-  return id;
-}
-
-function idList(v: unknown): string[] {
-  if (!Array.isArray(v) || !v.every(isUuid)) throw new BadRequestError("Body must include 'ids': an array of ids");
+function idList(v: unknown): number[] {
+  if (!Array.isArray(v) || !v.every(isId)) throw new BadRequestError("Body must include 'ids': an array of ids");
   return v;
 }
 
@@ -85,9 +75,16 @@ export const updateUser = wrap(async (req, res) => {
   res.json(await admin.updateUser(req.user!, idParam(req), { name, role, password }));
 });
 
+export const deleteUser = wrap(async (req, res) => {
+  const password = req.body?.password;
+  if (typeof password !== "string" || !password) throw new BadRequestError("Enter your password to delete a user");
+  await admin.deleteUser(req.user!, idParam(req), password);
+  res.status(204).end();
+});
+
 export const setUserCourses = wrap(async (req, res) => {
   const { courseIds } = req.body ?? {};
-  if (!Array.isArray(courseIds) || !courseIds.every(isUuid)) {
+  if (!Array.isArray(courseIds) || !courseIds.every(isId)) {
     throw new BadRequestError("Body must include 'courseIds': an array of course ids");
   }
   res.json(await admin.setUserCourses(req.user!, idParam(req), courseIds));
@@ -107,11 +104,11 @@ export const createRole = wrap(async (req, res) => {
 
 export const updateRole = wrap(async (req, res) => {
   const { description, permissions } = req.body ?? {};
-  res.json(await roles.updateRole(req.user!, roleIdParam(req), { description: optText(description, "description", 255), permissions }));
+  res.json(await roles.updateRole(req.user!, idParam(req), { description: optText(description, "description", 255), permissions }));
 });
 
 export const deleteRole = wrap(async (req, res) => {
-  await roles.deleteRole(req.user!, roleIdParam(req));
+  await roles.deleteRole(req.user!, idParam(req));
   res.status(204).end();
 });
 
@@ -171,8 +168,9 @@ function lessonBody(body: Record<string, unknown>, creating: boolean) {
 }
 
 export const listLessons = wrap(async (req, res) => {
-  const courseId = req.query.courseId;
-  if (courseId !== undefined && !isUuid(courseId)) throw new BadRequestError("Invalid courseId");
+  const raw = req.query.courseId;
+  const courseId = raw === undefined ? undefined : toId(raw);
+  if (courseId === null) throw new BadRequestError("Invalid courseId");
   res.json(await content.listLessons(courseId));
 });
 

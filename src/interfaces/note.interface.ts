@@ -1,13 +1,13 @@
 export interface CreateNoteData {
-  userId: string;
+  userId: number;
   content: string;
-  lessonId: string | null;
+  lessonId: number | null;
   source: "manual" | "chat";
 }
 
 export interface CreateNoteInput {
-  userId: string;
+  userId: number;
   content: string;
-  lessonId?: string | null;
+  lessonId?: number | null;
   source?: "manual" | "chat";
 }

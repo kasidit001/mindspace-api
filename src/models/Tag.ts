@@ -11,7 +11,7 @@ import { CourseTag } from "./CourseTag";
  * dashboard recommendation diversity, this is real, explicit, queryable data.
  */
 export class Tag extends Model<InferAttributes<Tag>, InferCreationAttributes<Tag>> {
-  declare id: CreationOptional<string>;
+  declare id: CreationOptional<number>;
   declare name: string;
   declare slug: string;
   declare createdAt: CreationOptional<Date>;
@@ -21,8 +21,8 @@ export class Tag extends Model<InferAttributes<Tag>, InferCreationAttributes<Tag
 Tag.init(
   {
     id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
       primaryKey: true,
     },
     name: {

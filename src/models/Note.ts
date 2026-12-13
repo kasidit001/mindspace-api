@@ -7,7 +7,7 @@ import { User } from "./User";
 export type NoteSource = "manual" | "chat";
 
 export class Note extends Model<InferAttributes<Note>, InferCreationAttributes<Note>> {
-  declare id: CreationOptional<string>;
+  declare id: CreationOptional<number>;
   declare userId: ForeignKey<User["id"]>;
   declare lessonId: ForeignKey<Lesson["id"]> | null;
   declare content: string;
@@ -19,18 +19,18 @@ export class Note extends Model<InferAttributes<Note>, InferCreationAttributes<N
 Note.init(
   {
     id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
       primaryKey: true,
     },
     userId: {
-      type: DataTypes.UUID,
+      type: DataTypes.INTEGER,
       allowNull: false,
       field: "user_id",
     },
     // Nullable: a saved chat answer may not be tied to a single lesson.
     lessonId: {
-      type: DataTypes.UUID,
+      type: DataTypes.INTEGER,
       allowNull: true,
       field: "lesson_id",
     },

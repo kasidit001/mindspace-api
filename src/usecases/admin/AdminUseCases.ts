@@ -1,6 +1,7 @@
 import * as adminService from "../../services/admin.service";
 import * as authService from "../../services/auth.service";
 import * as roleService from "../../services/role.service";
+import * as userService from "../../services/user.service";
 import { SYSTEM_ADMIN } from "../../utils/permissions";
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../../utils/errors";
 import type { AuthedUser } from "../../middlewares/auth.middleware";
@@ -45,7 +46,7 @@ async function requireRole(actor: AuthedUser, name: string) {
   return role;
 }
 
-async function findRow(id: string): Promise<AdminUserRow> {
+async function findRow(id: number): Promise<AdminUserRow> {
   const row = (await adminService.listUsers()).find((u) => u.id === id);
   if (!row) throw new NotFoundError("User not found");
   return row;
@@ -68,7 +69,7 @@ export async function createUser(actor: AuthedUser, input: AdminCreateUserInput)
   return findRow(user.id);
 }
 
-export async function updateUser(actor: AuthedUser, id: string, input: AdminUpdateUserInput): Promise<AdminUserRow> {
+export async function updateUser(actor: AuthedUser, id: number, input: AdminUpdateUserInput): Promise<AdminUserRow> {
   const user = await adminService.findUserById(id);
   if (!user) throw new NotFoundError("User not found");
   await assertCanManage(actor, user as unknown as { role: { name: string; permissions: string[] } });
@@ -93,7 +94,37 @@ export async function updateUser(actor: AuthedUser, id: string, input: AdminUpda
   return findRow(id);
 }
 
-export async function setUserCourses(actor: AuthedUser, id: string, courseIds: string[]): Promise<AdminUserRow> {
+/**
+ * Re-checks the acting admin's own password before a destructive action, so a session left
+ * open (or stolen) cannot wipe accounts on its own. A 403, not a 401: the web app treats a
+ * 401 as an expired session and signs the admin out. An account that only signs in with
+ * Google has no password to check, so it must set one first.
+ */
+async function confirmActorPassword(actor: AuthedUser, password: string): Promise<void> {
+  const me = await userService.findByIdWithRole(actor.id);
+  if (!me?.passwordHash) throw new ForbiddenError("Your account has no password, so it cannot confirm this action");
+  if (!(await authService.verifyPassword(password, me.passwordHash))) throw new ForbiddenError("Incorrect password");
+}
+
+/**
+ * Deletes an account and everything tied to it (progress, notes, course assignments).
+ * You cannot delete yourself, and the last SYSTEM_ADMIN cannot be removed, so the system
+ * always keeps someone who can administer it.
+ */
+export async function deleteUser(actor: AuthedUser, id: number, password: string): Promise<void> {
+  await confirmActorPassword(actor, password);
+  const user = await adminService.findUserById(id);
+  if (!user) throw new NotFoundError("User not found");
+  if (id === actor.id) throw new ForbiddenError("You cannot delete your own account");
+  await assertCanManage(actor, user as unknown as { role: { name: string; permissions: string[] } });
+  const roleName = (user as unknown as { role: { name: string } }).role.name;
+  if (roleName === SYSTEM_ADMIN && (await adminService.countAdmins()) <= 1) {
+    throw new ConflictError("At least one SYSTEM_ADMIN must remain");
+  }
+  await adminService.deleteUser(id);
+}
+
+export async function setUserCourses(actor: AuthedUser, id: number, courseIds: number[]): Promise<AdminUserRow> {
   const user = await adminService.findUserById(id);
   if (!user) throw new NotFoundError("User not found");
   await assertCanManage(actor, user as unknown as { role: { name: string; permissions: string[] } });

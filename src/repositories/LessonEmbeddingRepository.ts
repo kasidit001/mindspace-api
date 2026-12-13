@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { QueryTypes } from "sequelize";
 import sequelize from "../config/database";
 import { accessReplacements, accessSql, type Viewer } from "../utils/courseAccess";
@@ -11,11 +10,10 @@ function toVectorLiteral(vector: number[]): string {
 
 export function insertChunk(data: InsertChunkData): Promise<unknown> {
   return sequelize.query(
-    `INSERT INTO lesson_embeddings (id, lesson_id, chunk_index, content, model, embedding, "createdAt", "updatedAt")
-     VALUES (:id, :lessonId, :chunkIndex, :content, :model, :embedding::vector, NOW(), NOW())`,
+    `INSERT INTO lesson_embeddings (lesson_id, chunk_index, content, model, embedding, "createdAt", "updatedAt")
+     VALUES (:lessonId, :chunkIndex, :content, :model, :embedding::vector, NOW(), NOW())`,
     {
       replacements: {
-        id: randomUUID(),
         lessonId: data.lessonId,
         chunkIndex: data.chunkIndex,
         content: data.content,
@@ -26,7 +24,7 @@ export function insertChunk(data: InsertChunkData): Promise<unknown> {
   );
 }
 
-export function deleteByLessonId(lessonId: string): Promise<unknown> {
+export function deleteByLessonId(lessonId: number): Promise<unknown> {
   return sequelize.query("DELETE FROM lesson_embeddings WHERE lesson_id = :id", {
     replacements: { id: lessonId },
   });
@@ -38,7 +36,7 @@ export async function findSimilarChunks(queryVector: number[], k: number, viewer
     content: string;
     chunk_index: number;
     distance: number;
-    lesson_id: string;
+    lesson_id: number;
     lesson_title: string;
     lesson_slug: string;
     course_title: string;

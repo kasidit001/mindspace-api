@@ -18,6 +18,8 @@ export const apiRouter = Router();
 apiRouter.use("/auth/signup", authRateLimiter);
 apiRouter.use("/auth/login", authRateLimiter);
 apiRouter.use("/auth/google", authRateLimiter);
+apiRouter.use("/auth/forgot-password", authRateLimiter);
+apiRouter.use("/auth/reset-password", authRateLimiter);
 apiRouter.use(authRouter);
 apiRouter.use(adminRouter);
 apiRouter.use(configRouter);

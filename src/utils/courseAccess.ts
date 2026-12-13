@@ -3,14 +3,14 @@ import sequelize from "../config/database";
 
 /** Who is asking. Anonymous visitors have `id: null`. */
 export interface Viewer {
-  id: string | null;
+  id: number | null;
   isAdmin: boolean;
 }
 
 export const ANONYMOUS: Viewer = { id: null, isAdmin: false };
 
 /** Builds a Viewer from `req.user` (undefined when the request carries no valid token). */
-export function viewerFrom(user?: { id: string; role: string }): Viewer {
+export function viewerFrom(user?: { id: number; role: string }): Viewer {
   return user ? { id: user.id, isAdmin: user.role === "SYSTEM_ADMIN" } : ANONYMOUS;
 }
 
@@ -26,7 +26,7 @@ export function accessSql(courseIdExpr: string): string {
     OR EXISTS (SELECT 1 FROM user_course_access uca WHERE uca.course_id = ${courseIdExpr} AND uca.user_id = :viewerId))`;
 }
 
-export function accessReplacements(viewer: Viewer): { viewerId: string | null; viewerIsAdmin: boolean } {
+export function accessReplacements(viewer: Viewer): { viewerId: number | null; viewerIsAdmin: boolean } {
   return { viewerId: viewer.id, viewerIsAdmin: viewer.isAdmin };
 }
 

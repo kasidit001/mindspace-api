@@ -22,7 +22,7 @@ function buildContext(chunks: RetrievedChunk[]): string {
 }
 
 function dedupeReferences(chunks: RetrievedChunk[]): AskResult["references"] {
-  const seen = new Map<string, AskResult["references"][number]>();
+  const seen = new Map<number, AskResult["references"][number]>();
   for (const c of chunks) {
     if (!seen.has(c.lessonId)) {
       seen.set(c.lessonId, {
