@@ -4,6 +4,7 @@ import helmet from "helmet";
 import { env } from "./src/config/env";
 import { connectDB } from "./src/config/database";
 import { syncModels } from "./src/models";
+import { up as runPendingMigrations } from "./src/mindspace/migrate";
 import { apiRouter } from "./src/routes";
 import { globalRateLimiter } from "./src/middlewares/rateLimit.middleware";
 import { errorHandler } from "./src/middlewares/error.middleware";
@@ -40,6 +41,14 @@ app.use(errorHandler);
 
 async function main() {
   await connectDB();
+  // TEMPORARY: one-off production release of the integer-id migrations (20261213*). Remove this
+  // block (and the import above) once production has migrated. Failure is logged, not fatal, so a
+  // bad migration (each one that rewrites data runs in a transaction) leaves the API up as it was.
+  try {
+    await runPendingMigrations();
+  } catch (err) {
+    console.error("[migrate] Startup migration failed; continuing without it:", err);
+  }
   await syncModels();
   app.listen(env.port, () => {
     console.log(`[server] Listening on http://localhost:${env.port}`);
