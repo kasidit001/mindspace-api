@@ -20,3 +20,14 @@ export const authRateLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: "TooManyRequestsError", message: "Too many attempts — try again later." },
 });
+
+// Password re-confirmation for destructive admin actions: only failed attempts count, so an
+// admin who types it right is never throttled but a stolen session cannot guess it.
+export const reauthRateLimiter = rateLimit({
+  windowMs: WINDOW_MS,
+  limit: 5,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "TooManyRequestsError", message: "Too many failed attempts — try again later." },
+});

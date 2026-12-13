@@ -2,6 +2,7 @@ import { OpenAIEmbeddings } from "@langchain/openai";
 import { EMBEDDING_MODEL, OPENROUTER_BASE_URL } from "../utils/constants";
 import type { Lesson } from "../models/Lesson";
 import * as lessonEmbeddingRepository from "../repositories/LessonEmbeddingRepository";
+import type { Viewer } from "../utils/courseAccess";
 import type { RetrievedChunk } from "../interfaces/embedding.interface";
 
 const embeddings = new OpenAIEmbeddings({
@@ -57,7 +58,7 @@ export async function embedAndStoreLesson(lesson: Lesson): Promise<number> {
 }
 
 /** Embeds `question` and returns the top-k most similar lesson_embeddings rows (cosine distance). */
-export async function searchSimilarChunks(question: string, k = 5): Promise<RetrievedChunk[]> {
+export async function searchSimilarChunks(question: string, viewer: Viewer, k = 5): Promise<RetrievedChunk[]> {
   const [queryVector] = await embedTexts([question]);
-  return lessonEmbeddingRepository.findSimilarChunks(queryVector!, k);
+  return lessonEmbeddingRepository.findSimilarChunks(queryVector!, k, viewer);
 }

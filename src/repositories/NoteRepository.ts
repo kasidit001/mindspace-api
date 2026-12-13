@@ -5,7 +5,7 @@ export function create(data: CreateNoteData) {
   return Note.create(data);
 }
 
-export function findAllByUser(userId: string, lessonId?: string) {
+export function findAllByUser(userId: number, lessonId?: number) {
   return Note.findAll({
     where: {
       userId,

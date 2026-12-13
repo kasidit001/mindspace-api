@@ -12,7 +12,7 @@ import type { Tag } from "./Tag";
  * its own — always accessed through Course.tags / Tag.courses associations.
  */
 export class CourseTag extends Model<InferAttributes<CourseTag>, InferCreationAttributes<CourseTag>> {
-  declare id: CreationOptional<string>;
+  declare id: CreationOptional<number>;
   declare courseId: ForeignKey<Course["id"]>;
   declare tagId: ForeignKey<Tag["id"]>;
   declare createdAt: CreationOptional<Date>;
@@ -22,17 +22,17 @@ export class CourseTag extends Model<InferAttributes<CourseTag>, InferCreationAt
 CourseTag.init(
   {
     id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
       primaryKey: true,
     },
     courseId: {
-      type: DataTypes.UUID,
+      type: DataTypes.INTEGER,
       allowNull: false,
       field: "course_id",
     },
     tagId: {
-      type: DataTypes.UUID,
+      type: DataTypes.INTEGER,
       allowNull: false,
       field: "tag_id",
     },

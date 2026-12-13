@@ -1,3 +1,5 @@
+import type { AuthUser } from "../utils/authUser";
+
 export interface SignupInput {
   name: string;
   email: string;
@@ -11,5 +13,24 @@ export interface LoginInput {
 
 export interface AuthResult {
   token: string;
-  user: { id: string; name: string; email: string; role: string };
+  user: AuthUser;
+}
+
+export interface ChangePasswordInput {
+  userId: number;
+  /** Required only when the account already has a password. */
+  currentPassword?: string;
+  newPassword: string;
+}
+
+export interface GoogleLoginInput {
+  idToken: string;
+}
+
+/** What we trust from a verified Google ID token. */
+export interface GoogleProfile {
+  sub: string;
+  email: string;
+  emailVerified: boolean;
+  name: string;
 }

@@ -3,7 +3,7 @@ import { getDashboard as getDashboardUseCase } from "../usecases/dashboard/GetDa
 
 export async function getDashboard(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const dashboard = await getDashboardUseCase(req.user!.id);
+    const dashboard = await getDashboardUseCase(req.user!.id, req.user!.role);
     res.json(dashboard);
   } catch (err) {
     next(err);

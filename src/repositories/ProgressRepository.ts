@@ -6,7 +6,7 @@ export async function upsertCompletion(data: UpsertProgressData) {
   return progress;
 }
 
-export function findAllByUser(userId: string) {
+export function findAllByUser(userId: number) {
   return Progress.findAll({
     where: { userId },
     include: [

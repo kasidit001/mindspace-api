@@ -9,10 +9,22 @@ export function findByEmailWithRole(email: string) {
   return User.findOne({ where: { email }, include: [{ model: Role, as: "role" }] });
 }
 
-export function findByIdWithRole(id: string) {
+export function findByGoogleSubWithRole(googleSub: string) {
+  return User.findOne({ where: { googleSub }, include: [{ model: Role, as: "role" }] });
+}
+
+export function linkGoogleSub(user: User, googleSub: string) {
+  return user.update({ googleSub });
+}
+
+export function findByIdWithRole(id: number) {
   return User.findByPk(id, { include: [{ model: Role, as: "role" }] });
 }
 
 export function create(data: CreateUserData) {
   return User.create(data);
+}
+
+export function update(user: User, fields: { name?: string; roleId?: number; passwordHash?: string }) {
+  return user.update(fields);
 }

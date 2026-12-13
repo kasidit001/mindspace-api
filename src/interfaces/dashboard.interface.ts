@@ -9,12 +9,12 @@ export interface DashboardStats {
 }
 
 export interface DashboardCourseRow {
-  id: string;
+  id: number;
   title: string;
   totalLessons: number;
   completedLessons: number;
   progressPercent: number;
-  nextLessonId: string | null;
+  nextLessonId: number | null;
   /** The next lesson's real content_type column (see Lesson model) — 'article' for
    * every lesson today, since video/lab reader experiences don't exist yet. */
   nextLessonContentType: LessonContentType | null;
@@ -22,7 +22,7 @@ export interface DashboardCourseRow {
 }
 
 export interface DashboardRecommendation {
-  courseId: string;
+  courseId: number;
   reason: string;
 }
 

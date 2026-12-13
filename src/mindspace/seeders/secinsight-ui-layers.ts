@@ -2,7 +2,7 @@ import type { SeedCourse } from "./types";
 
 const course: SeedCourse = {
     slug: "secinsight-ui-layers",
-    title: "SecInsight UI: Tracing the Codebase by Layers",
+    title: "SecInsight UI",
     descriptionEn: `The frontend counterpart to the SecInsight API course (Nuxt 3 / Vue 3 / Pinia). Every path, snippet, and line number was checked against real source -- nothing guessed. The first 8 lessons are onboarding; the last 5 are advanced (CSR-only architecture, the module-level modal resolver, the reCAPTCHA load sequence, and a real security boundary + debt audit, not just theory).`,
     descriptionTh: `คู่ฉบับของคอร์ส SecInsight API สำหรับฝั่ง frontend (Nuxt 3 / Vue 3 / Pinia) ทุกข้อความ, path, บรรทัดโค้ดเช็กกับ source จริงมาแล้ว -- ไม่มีอะไรเดา 8 บทเรียนแรกคือ onboarding ส่วน 5 บทเรียนสุดท้ายคือ advanced (CSR-only architecture, modal resolver ระดับ module, ลำดับการโหลด reCAPTCHA, และ security boundary + audit หาหนี้ทางเทคนิคจริงในโค้ด ไม่ใช่แค่ทฤษฎี)`,
     published: false,
@@ -15,6 +15,10 @@ const course: SeedCourse = {
         contentEn: `Nuxt has no separate route-config layer — the \`pages/\` folder is the router (file-based routing). From there, data flows through the same 6 stops, always — starting from the component that actually renders, not just the page.
 
 **Component → Page → Composable → Service → $api plugin → Backend**
+
+\`\`\`diagram
+si-ui-chain
+\`\`\`
 
 | Layer | Job | Why it exists | What breaks if you skip it | Directory |
 | --- | --- | --- | --- | --- |
@@ -32,6 +36,10 @@ Six stops, starting from the Component that actually renders (not just the Page)
         contentTh: `Nuxt ไม่มี "route config" แยกต่างหาก — โฟลเดอร์ \`pages/\` คือ router (file-based routing) จากนั้นข้อมูลไหลผ่าน 6 สถานีเสมอ เริ่มจาก component ที่ render จริง (ไม่ใช่แค่ page)
 
 **Component → Page → Composable → Service → $api plugin → Backend**
+
+\`\`\`diagram
+si-ui-chain
+\`\`\`
 
 | Layer | หน้าที่ | ทำไมต้องมีเลเยอร์นี้ | ถ้าข้ามเลเยอร์นี้ จะพังตรงไหน | Directory |
 | --- | --- | --- | --- | --- |
@@ -826,6 +834,10 @@ const descriptionHtml = computed(() => {
         order: 13,
         contentEn: `Every lesson before this traced one piece in isolation — one chain, one middleware, one composable. This is the whole picture: a user who's never logged in pastes the \`/events\` URL directly — how many real files does that hit before the actual page renders? Traced hop by hop across 11 real files.
 
+\`\`\`diagram
+si-ui-first-login
+\`\`\`
+
 **1 - Blocked at the target page** — \`pages/events/index.vue:45-47\` → \`middleware/auth.ts\`. The route requires \`middleware: 'auth'\` first — \`authStore.accessToken\` is empty (never logged in) → immediately bounced to \`/login\`. Nothing in the events page ever renders.
 
 \`\`\`ts
@@ -888,6 +900,10 @@ A small real detail: the method is named \`setMfaEnabled\` but mutates the \`sta
 
 A first-time visit to a protected page touches 11 real files and crosses 7 distinct gates — none of which knows about the others. \`middleware/auth.ts\` checks session + MFA status only; role gating, consent, and the MFA enrollment flow all live in separate files, each checking \`authStore\`'s current state independently. The user's actual journey is what emerges when all of them fire in sequence, not a single controller orchestrating the whole thing — which is exactly the same "no single file knows the whole picture" property this course's fixed-chain lessons kept demonstrating one layer at a time.`,
         contentTh: `ทุกบทเรียนก่อนหน้าคือชิ้นส่วนแยกกัน — chain เดียว, middleware ตัวเดียว, composable ตัวเดียว บทเรียนนี้คือภาพเต็ม: user ที่ไม่เคย login มาก่อน กด URL หน้า \`/events\` ตรงๆ ต้องผ่านกี่ไฟล์จริงกว่าจะเห็นหน้าจริง — ไล่ทีละ hop ข้าม 11 ไฟล์จริง
+
+\`\`\`diagram
+si-ui-first-login
+\`\`\`
 
 **1 · Blocked at the target page** — \`pages/events/index.vue:45-47\` → \`middleware/auth.ts\` route ต้องผ่าน \`middleware: 'auth'\` ก่อน — \`authStore.accessToken\` ว่างเปล่า (ไม่เคย login) → เด้งไป \`/login\` ทันที ไม่มีอะไรใน events page render เลย
 

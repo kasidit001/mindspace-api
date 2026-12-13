@@ -9,7 +9,7 @@ import { Lesson } from "./Lesson";
  * with raw SQL in src/services/embeddings.ts.
  */
 export class LessonEmbedding extends Model<InferAttributes<LessonEmbedding>, InferCreationAttributes<LessonEmbedding>> {
-  declare id: CreationOptional<string>;
+  declare id: CreationOptional<number>;
   declare lessonId: ForeignKey<Lesson["id"]>;
   declare chunkIndex: number;
   declare content: string;
@@ -21,12 +21,12 @@ export class LessonEmbedding extends Model<InferAttributes<LessonEmbedding>, Inf
 LessonEmbedding.init(
   {
     id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
       primaryKey: true,
     },
     lessonId: {
-      type: DataTypes.UUID,
+      type: DataTypes.INTEGER,
       allowNull: false,
       field: "lesson_id",
     },

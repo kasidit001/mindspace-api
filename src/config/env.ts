@@ -11,6 +11,11 @@ export const env = {
   webOrigin: process.env.WEB_ORIGIN ?? "http://localhost:3000",
   sessionSecret: process.env.SESSION_SECRET,
   openaiApiKey: process.env.OPENAI_API_KEY,
+  // OAuth 2.0 Web client ID from Google Cloud Console. Not a secret; unset = Google sign-in disabled.
+  googleClientId: process.env.GOOGLE_CLIENT_ID,
+  // Password-reset email, sent through Resend's HTTP API. Unset key = the link is logged instead (dev).
+  resendApiKey: process.env.RESEND_API_KEY,
+  mailFrom: process.env.MAIL_FROM ?? "Mindspace <onboarding@resend.dev>",
   db: {
     url: process.env.DATABASE_URL,
     ssl: process.env.DB_SSL,

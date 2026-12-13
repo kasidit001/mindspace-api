@@ -1,6 +1,6 @@
 export interface UpsertProgressData {
-  userId: string;
-  lessonId: string;
+  userId: number;
+  lessonId: number;
   completed: boolean;
   completedAt: Date;
 }
