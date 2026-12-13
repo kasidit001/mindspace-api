@@ -3,6 +3,7 @@ import { signup as signupUseCase } from "../usecases/auth/SignUpUseCase";
 import { login as loginUseCase } from "../usecases/auth/AuthenticationUseCase";
 import { googleLogin as googleLoginUseCase } from "../usecases/auth/GoogleAuthenticationUseCase";
 import { setPassword as setPasswordUseCase } from "../usecases/auth/SetPasswordUseCase";
+import { requestPasswordReset, resetPassword as resetPasswordUseCase } from "../usecases/auth/PasswordResetUseCase";
 import { BadRequestError } from "../utils/errors";
 
 export async function signup(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -78,6 +79,38 @@ export async function setPassword(req: Request, res: Response, next: NextFunctio
 
   try {
     await setPasswordUseCase({ userId: req.user!.id, currentPassword, newPassword });
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function forgotPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const { email } = req.body ?? {};
+  if (typeof email !== "string" || !email.trim()) {
+    next(new BadRequestError("Body must include a non-empty 'email' string"));
+    return;
+  }
+  try {
+    await requestPasswordReset(email);
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function resetPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const { token, newPassword } = req.body ?? {};
+  if (typeof token !== "string" || !token) {
+    next(new BadRequestError("Body must include a non-empty 'token' string"));
+    return;
+  }
+  if (typeof newPassword !== "string" || newPassword.length < 6) {
+    next(new BadRequestError("'newPassword' must be a string of at least 6 characters"));
+    return;
+  }
+  try {
+    await resetPasswordUseCase(token, newPassword);
     res.status(204).end();
   } catch (err) {
     next(err);
