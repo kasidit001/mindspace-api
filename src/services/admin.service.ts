@@ -28,6 +28,3 @@ export function updateUser(user: Parameters<typeof userRepository.update>[0], fi
   return userRepository.update(user, fields);
 }
 
-export function setCoursePublished(course: { update: (v: { published: boolean }) => Promise<unknown> }, published: boolean) {
-  return course.update({ published });
-}

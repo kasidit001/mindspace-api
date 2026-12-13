@@ -2,7 +2,9 @@ import * as userService from "../../services/user.service";
 import * as roleService from "../../services/role.service";
 import * as authService from "../../services/auth.service";
 import * as googleService from "../../services/google.service";
-import { UnauthorizedError } from "../../utils/errors";
+import * as settingsService from "../../services/settings.service";
+import { ForbiddenError, UnauthorizedError } from "../../utils/errors";
+import { toAuthUser } from "../../utils/authUser";
 import type { GoogleLoginInput, AuthResult } from "../../interfaces/auth.interface";
 
 /**
@@ -25,6 +27,7 @@ export async function googleLogin(input: GoogleLoginInput): Promise<AuthResult> 
       await userService.linkGoogleSub(existing, profile.sub);
       user = existing;
     } else {
+      if (!(await settingsService.getSettings()).allowSignup) throw new ForbiddenError("Sign-up is currently closed");
       const userRole = await roleService.findByName("USER");
       if (!userRole) throw new Error("USER role is not seeded — syncModels()/ensureRoles() must run first");
       await userService.createUser({
@@ -38,5 +41,5 @@ export async function googleLogin(input: GoogleLoginInput): Promise<AuthResult> 
   }
 
   const token = authService.signToken(user!.id);
-  return { token, user: { id: user!.id, name: user!.name, email: user!.email, role: user!.role!.name } };
+  return { token, user: toAuthUser(user!) };
 }

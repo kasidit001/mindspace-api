@@ -3,5 +3,5 @@ export interface CreateUserData {
   email: string;
   passwordHash?: string | null;
   googleSub?: string | null;
-  roleId: string;
+  roleId: number;
 }

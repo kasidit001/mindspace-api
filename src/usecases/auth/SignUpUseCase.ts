@@ -1,10 +1,14 @@
 import * as userService from "../../services/user.service";
 import * as roleService from "../../services/role.service";
 import * as authService from "../../services/auth.service";
-import { ConflictError } from "../../utils/errors";
+import * as settingsService from "../../services/settings.service";
+import { toAuthUser } from "../../utils/authUser";
+import { ConflictError, ForbiddenError } from "../../utils/errors";
 import type { SignupInput, AuthResult } from "../../interfaces/auth.interface";
 
 export async function signup(input: SignupInput): Promise<AuthResult> {
+  if (!(await settingsService.getSettings()).allowSignup) throw new ForbiddenError("Sign-up is currently closed");
+
   const normalizedEmail = input.email.trim().toLowerCase();
 
   const existing = await userService.findByEmail(normalizedEmail);
@@ -26,5 +30,5 @@ export async function signup(input: SignupInput): Promise<AuthResult> {
   });
 
   const token = authService.signToken(user.id);
-  return { token, user: { id: user.id, name: user.name, email: user.email, role: userRole.name } };
+  return { token, user: toAuthUser({ id: user.id, name: user.name, email: user.email, role: userRole }) };
 }

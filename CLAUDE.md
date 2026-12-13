@@ -72,7 +72,7 @@ Model → Database`, strictly in that order — a layer only calls the one direc
   schema changes going forward, run via `src/mindspace/migrate.ts` — a small custom runner,
   not `sequelize-cli`.
   `roles`, `users`, the `user_id` columns on `user_progress`/`notes`, and `courses.published`
-  are migration-tracked; the rest of `courses`, plus `lessons`, `lesson_embeddings`, and the
+  are migration-tracked (plus `menu_items`, `system_settings` and the `roles` permission columns); the rest of `courses`, plus `lessons`, `lesson_embeddings`, and the
   rest of `user_progress`/`notes`, still rely solely on `sync()` and have no migration files
   for their base schema.
 - Associations: `Course.hasMany(Lesson)`, `Lesson.hasMany(LessonEmbedding)`,
@@ -144,12 +144,43 @@ published); a course with **at least one** row is restricted to the assigned use
 `Viewer` and applies it, so a restricted course cannot leak through search or the tutor.
 Those routes use `optionalAuth` so a logged-in viewer is recognised. `SYSTEM_ADMIN` bypasses
 the access rule (and sees drafts on `/api/courses` and `/api/lessons/:id`, as before; search,
-chat and drills still exclude drafts). `/api/admin/*` (`src/routes/admin.ts`,
-`AdminController` -> `usecases/admin/AdminUseCases.ts` -> `admin.service.ts` ->
-`AdminRepository.ts`) is mounted behind `requireAuth` + `requireRole("SYSTEM_ADMIN")`: overview,
-list/create/update users (an admin cannot change their own role, and the last `SYSTEM_ADMIN`
-cannot be demoted), `PUT /admin/users/:id/courses` (replace a user's assignments) and
-`PATCH /admin/courses/:id` (publish/unpublish).
+chat and drills still exclude drafts).
+
+**Permissions, roles and the admin console**: access to `/api/admin/*` is by *permission*, not
+by role name. `src/utils/permissions.ts` lists the keys (`dashboard.view`, `users.manage`,
+`roles.manage`, `courses.manage`, `lessons.manage`, `labs.manage`, `menus.manage`,
+`settings.manage`); `SYSTEM_ADMIN` holds all of them implicitly, any other role holds the list
+stored on `roles.permissions` (JSONB). `roles.id` is an integer identity (1 `SYSTEM_ADMIN`, 2 `USER`, custom roles from 3; migration `20261213100000`) while every other table keeps UUID keys; roles are addressed by `name` in the API, and the id only appears in `/api/admin/roles/:id`. `roles` also has `description` and `is_system`
+(`SYSTEM_ADMIN` and `USER` are system roles: no rename, delete or permission edit). `req.user`
+carries `permissions` (computed once by `toAuthUser` in `utils/authUser.ts`, which login, signup,
+Google sign-in and `/auth/me` all return), and `requirePermission(...keys)` (any-of) guards
+each route in `src/routes/admin.ts`: `adminRouter` applies `requireAuth` once at the mount, each
+route names its permission. Anti-escalation lives in `usecases/admin/access.ts`
+(`assertCanGrant`): a non-`SYSTEM_ADMIN` can only grant roles/permissions they hold themselves,
+can never grant `SYSTEM_ADMIN`, and cannot edit users or roles above their own power. Overview
+counts are blanked to `null` for sections the caller may not see. An admin cannot change their
+own role, and the last `SYSTEM_ADMIN` cannot be demoted.
+
+Admin API (all under `/api/admin`; use cases split across `AdminUseCases.ts` (users, overview),
+`AdminRoleUseCases.ts`, `AdminContentUseCases.ts` (courses, lessons, labs),
+`AdminMenuUseCases.ts`, `AdminSettingsUseCases.ts`): users + `PUT users/:id/courses`; roles CRUD;
+courses CRUD (create/edit/publish/delete); lessons CRUD, reorder (`PUT courses/:id/lessons/order`)
+and `GET lessons?courseId=`; labs (`GET labs` lists lessons that have labs, `PUT lessons/:id/labs`
+validates each lab by kind and keeps only the fields the lab runner reads); menus CRUD +
+`PUT menus/order`; settings. Editing a lesson's English text re-embeds it in the background
+(best effort, needs the embedding key). Deleting a course or lesson removes its embeddings,
+progress and notes in one transaction.
+
+**Menus and settings**: `menu_items` (`MenuItem`) is the app navigation, area `main` (top bar)
+or `admin` (console sidebar), each item optionally gated by a permission. Built-ins are seeded at
+startup by `ensureMenus()` from `utils/defaultMenus.ts` (existing rows are never overwritten) and
+cannot be deleted; `admin`, `admin-overview` and `admin-menus` are *protected* (cannot be hidden
+or re-pointed) so an admin cannot lock themselves out. `GET /api/menu?area=` (`optionalAuth`)
+returns only what the viewer may see. `system_settings` holds the keys defined in
+`utils/settings.ts` (`siteName`, `allowSignup`, `announcement`); `GET /api/settings` is public,
+and `allowSignup=false` makes signup and first-time Google sign-in return 403.
+`ensureRoleColumns()` adds the new `roles` columns at startup, so a deploy that restarts before
+`bun run migrate` still boots; the migration is `20261213090000`.
 
 **Search** is two independent systems, not one: `/api/search`
 (`src/repositories/SearchRepository.ts`) is Postgres full-text search (`to_tsvector`/

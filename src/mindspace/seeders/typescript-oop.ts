@@ -19,9 +19,8 @@ An object is a real-world instance of a class. It contains actual values (state)
 
 One class can produce many independent objects. A \`Car\` class ("blueprint") can produce an \`Object 1\` ("Red Tesla") and an \`Object 2\` ("Blue BMW") — same structure, different state.
 
-\`\`\`mermaid
-graph LR
-    Car["class Car<br/>brand: string"] -- "new Car('Tesla')" --> myCar["myCar<br/>brand: 'Tesla'<br/>(real instance)"]
+\`\`\`diagram
+class-instance
 \`\`\`
 
 \`\`\`ts
@@ -50,9 +49,8 @@ A class is a logical blueprint that costs no memory on its own; an object is the
 
 คลาสหนึ่งตัวสามารถสร้างอ็อบเจกต์อิสระได้หลายตัว เช่น คลาส \`Car\` ("พิมพ์เขียว") สามารถสร้าง \`Object 1\` ("Red Tesla") และ \`Object 2\` ("Blue BMW") ได้ — มีโครงสร้างเหมือนกันแต่มีสถานะต่างกัน
 
-\`\`\`mermaid
-graph LR
-    Car["class Car<br/>brand: string"] -- "new Car('Tesla')" --> myCar["myCar<br/>brand: 'Tesla'<br/>(real instance)"]
+\`\`\`diagram
+class-instance
 \`\`\`
 
 \`\`\`ts
@@ -216,9 +214,8 @@ const db = new DatabaseConnection();
 
 Object initialization flow: the \`new\` keyword triggers instantiation and allocates memory → \`constructor()\` is auto-invoked and initializes the fields (state) → the object is ready, a usable instance.
 
-\`\`\`mermaid
-graph LR
-    A["new keyword<br/>Memory allocated"] --> B["constructor()<br/>Auto-invoked"] --> C["Fields initialized<br/>{State}"] --> D["Object Ready<br/>Instance usable"]
+\`\`\`diagram
+constructor-flow
 \`\`\`
 
 ## Conclusion
@@ -243,9 +240,8 @@ const db = new DatabaseConnection();
 
 ลำดับการทำงานตอนสร้างอ็อบเจกต์: คีย์เวิร์ด \`new\` ทำให้เกิดการสร้างอินสแตนซ์และจัดสรรหน่วยความจำ → \`constructor()\` ถูกเรียกโดยอัตโนมัติเพื่อกำหนดค่าเริ่มต้นให้ฟิลด์ (สถานะ) → อ็อบเจกต์พร้อมใช้งานเป็นอินสแตนซ์จริง
 
-\`\`\`mermaid
-graph LR
-    A["new keyword<br/>Memory allocated"] --> B["constructor()<br/>Auto-invoked"] --> C["Fields initialized<br/>{State}"] --> D["Object Ready<br/>Instance usable"]
+\`\`\`diagram
+constructor-flow
 \`\`\`
 
 ## สรุป
@@ -599,10 +595,8 @@ class Bank {
         order: 10,
         contentEn: `\`protected\` behaves exactly like \`private\` (it blocks outside/instance access), with one major exception: it grants access to child classes (subclasses) — an inheritance bridge.
 
-\`\`\`mermaid
-graph TD
-    Parent["Parent Class<br/>protected data"] --> Child["Child Class<br/>✅ Access Granted"]
-    Parent -.-> Instance["Instance<br/>❌ No Access"]
+\`\`\`diagram
+protected-access
 \`\`\`
 
 \`\`\`ts
@@ -629,10 +623,8 @@ boss.salary;
 \`protected\` behaves like \`private\` toward outside code but opens an exception for subclasses, making it the right choice for a base class designed to be extended, while \`private\` remains the right choice when internal state must stay hidden even from child classes.`,
         contentTh: `\`protected\` ทำงานเหมือน \`private\` ทุกประการ (บล็อกการเข้าถึงจากภายนอก/อินสแตนซ์) แต่มีข้อยกเว้นสำคัญข้อเดียวคือ มันเปิดให้ child class (subclass) เข้าถึงได้ — เป็นเหมือนสะพานเชื่อมของการสืบทอด (inheritance)
 
-\`\`\`mermaid
-graph TD
-    Parent["Parent Class<br/>protected data"] --> Child["Child Class<br/>✅ Access Granted"]
-    Parent -.-> Instance["Instance<br/>❌ No Access"]
+\`\`\`diagram
+protected-access
 \`\`\`
 
 \`\`\`ts
@@ -823,11 +815,8 @@ encapsulation คือการรวมข้อมูลของอ็อบ
         order: 13,
         contentEn: `Getters and setters are the practical mechanism for encapsulation: a "secure data flow" gatekeeper between external code and an object's private data. External code calls \`set()\` to write and \`get()\` to read, instead of touching the private field directly.
 
-\`\`\`mermaid
-graph LR
-    Ext["External Code"] -- "set()" --> GK["Gatekeepers<br/>get() / set()"]
-    GK -- "get()" --> Ext
-    GK --> Priv["Private Data<br/>_age"]
+\`\`\`diagram
+encapsulation-gate
 \`\`\`
 
 \`\`\`ts
@@ -854,11 +843,8 @@ Because the setter runs validation logic, \`user.age = -5\` throws instead of si
 Getters and setters put a gatekeeper in front of a private field: \`get\` controls how it's read and \`set\` can run validation logic before allowing a write, which is exactly what lets a setter reject an invalid value instead of silently corrupting the object's state the way a plain public field would.`,
         contentTh: `Getter และ setter คือกลไกที่ใช้จริงสำหรับ encapsulation: เป็นเหมือน "ผู้เฝ้าประตู" (gatekeeper) ของ secure data flow ระหว่างโค้ดภายนอกกับข้อมูล private ของอ็อบเจกต์ โค้ดภายนอกจะเรียก \`set()\` เพื่อเขียน และ \`get()\` เพื่ออ่าน แทนที่จะแตะ private field โดยตรง
 
-\`\`\`mermaid
-graph LR
-    Ext["External Code"] -- "set()" --> GK["Gatekeepers<br/>get() / set()"]
-    GK -- "get()" --> Ext
-    GK --> Priv["Private Data<br/>_age"]
+\`\`\`diagram
+encapsulation-gate
 \`\`\`
 
 \`\`\`ts
@@ -893,10 +879,8 @@ getter และ setter คือผู้เฝ้าประตูที่�
 
 **Instance members** (normal) belong to the object, are accessed via \`objectName.property\`, and memory is allocated for every new object. **Static members** belong to the class, are accessed via \`ClassName.property\`, and their memory is shared across all objects — only one copy exists, no matter how many instances are created.
 
-\`\`\`mermaid
-graph TD
-    S["MathUtils Class<br/>static PI = 3.14<br/>(1 copy, shared)"] --> I1["Instance 1<br/>reads MathUtils.PI"]
-    S --> I2["Instance 2<br/>reads MathUtils.PI"]
+\`\`\`diagram
+static-shared
 \`\`\`
 
 \`\`\`ts
@@ -924,10 +908,8 @@ console.log(Counter.count); // 2
 
 **Instance member** (แบบปกติ) เป็นของอ็อบเจกต์ เข้าถึงผ่าน \`objectName.property\` และหน่วยความจำจะถูกจัดสรรใหม่ทุกครั้งที่สร้างอ็อบเจกต์ ส่วน **Static member** เป็นของคลาส เข้าถึงผ่าน \`ClassName.property\` และหน่วยความจำถูกใช้ร่วมกันในทุกอ็อบเจกต์ — มีอยู่แค่สำเนาเดียวเท่านั้น ไม่ว่าจะสร้างกี่อินสแตนซ์ก็ตาม
 
-\`\`\`mermaid
-graph TD
-    S["MathUtils Class<br/>static PI = 3.14<br/>(1 copy, shared)"] --> I1["Instance 1<br/>reads MathUtils.PI"]
-    S --> I2["Instance 2<br/>reads MathUtils.PI"]
+\`\`\`diagram
+static-shared
 \`\`\`
 
 \`\`\`ts
@@ -959,9 +941,8 @@ static member เป็นของตัวคลาสเอง ไม่ใ�
         order: 15,
         contentEn: `Inheritance is a mechanism where a new class (child/derived) inherits the properties and methods of an existing class (parent/base). It promotes D.R.Y (Don't Repeat Yourself) and is established using the \`extends\` keyword. TypeScript supports single inheritance only — one parent class max.
 
-\`\`\`mermaid
-graph TD
-    Animal["Animal<br/>Base Class"] -- extends --> Dog["Dog<br/>Derived Class"]
+\`\`\`diagram
+inheritance-extends
 \`\`\`
 
 \`\`\`ts
@@ -993,9 +974,8 @@ rex.bark(); // defined on Dog — "Rex says: Woof!"
 Inheritance via \`extends\` lets a child class reuse a parent class's properties and methods instead of duplicating them, keeping code D.R.Y — with the caveat that TypeScript only allows a single parent class per \`extends\`, and that a true "has-a" relationship is usually better modeled with composition than inheritance.`,
         contentTh: `Inheritance (การสืบทอด) คือกลไกที่คลาสใหม่ (child/derived) สืบทอด property และเมธอดจากคลาสที่มีอยู่แล้ว (parent/base) มันส่งเสริมหลักการ D.R.Y (Don't Repeat Yourself) และสร้างขึ้นด้วยคีย์เวิร์ด \`extends\` TypeScript รองรับ single inheritance เท่านั้น — มี parent class ได้สูงสุดแค่ 1 ตัว
 
-\`\`\`mermaid
-graph TD
-    Animal["Animal<br/>Base Class"] -- extends --> Dog["Dog<br/>Derived Class"]
+\`\`\`diagram
+inheritance-extends
 \`\`\`
 
 \`\`\`ts
@@ -1129,10 +1109,8 @@ new Dog().describe(); // "An animal (specifically, a dog)"
         order: 17,
         contentEn: `Polymorphism ("many forms") lets objects of different classes be treated as objects of a common parent class. The most common implementation is **method overriding**: a child class provides its own customized implementation for a method already defined in its parent.
 
-\`\`\`mermaid
-graph LR
-    Animal["Animal<br/>makeSound()"] --> Dog["Dog<br/>makeSound() ⇒ 'Woof'"]
-    Animal --> Cat["Cat<br/>makeSound() ⇒ 'Meow'"]
+\`\`\`diagram
+polymorphism-override
 \`\`\`
 
 \`\`\`ts
@@ -1155,10 +1133,8 @@ class LaserPrinter extends Printer {
 Polymorphism lets objects of different subclasses be treated through their common parent type, most commonly via method overriding — where TypeScript's \`override\` keyword adds a safety net by making the compiler verify the method actually exists on the parent, catching typos or a since-deleted base method instead of silently creating an unrelated one.`,
         contentTh: `Polymorphism ("หลายรูปแบบ") ทำให้อ็อบเจกต์ต่างคลาสกันสามารถถูกมองว่าเป็นอ็อบเจกต์ของ parent class ร่วมกันได้ วิธีที่ใช้บ่อยที่สุดคือ **method overriding**: child class เขียน implementation ของตัวเองทับเมธอดที่ parent กำหนดไว้แล้ว
 
-\`\`\`mermaid
-graph LR
-    Animal["Animal<br/>makeSound()"] --> Dog["Dog<br/>makeSound() ⇒ 'Woof'"]
-    Animal --> Cat["Cat<br/>makeSound() ⇒ 'Meow'"]
+\`\`\`diagram
+polymorphism-override
 \`\`\`
 
 \`\`\`ts
@@ -1206,9 +1182,8 @@ class Circle extends Shape {
 
 Concept vs implementation: the abstract \`Shape\` is the idea — "every shape must be able to calculate its area" — but a generic shape doesn't know how. The concrete \`Circle\` is the reality — it provides the actual formula, π × r².
 
-\`\`\`mermaid
-graph LR
-    Shape["Abstract Shape (Idea)<br/>'must calculate Area'"] --> Circle["Concrete Circle (Reality)<br/>π × r²"]
+\`\`\`diagram
+abstract-concrete
 \`\`\`
 
 ## Conclusion
@@ -1235,9 +1210,8 @@ class Circle extends Shape {
 
 แนวคิดเทียบกับ implementation: \`Shape\` แบบ abstract คือไอเดีย — "รูปทรงทุกแบบต้องคำนวณพื้นที่ของตัวเองได้" — แต่ shape ทั่วไปไม่รู้ว่าจะคำนวณอย่างไร ส่วน \`Circle\` ที่เป็น concrete class คือความจริง — มันให้สูตรจริงคือ π × r²
 
-\`\`\`mermaid
-graph LR
-    Shape["Abstract Shape (Idea)<br/>'must calculate Area'"] --> Circle["Concrete Circle (Reality)<br/>π × r²"]
+\`\`\`diagram
+abstract-concrete
 \`\`\`
 
 ## สรุป
@@ -1277,10 +1251,8 @@ Encapsulation, Inheritance, Polymorphism และ Abstraction คือเส�
         order: 20,
         contentEn: `In TypeScript (like most OOP languages), a class can \`extend\` only ONE parent class. However, a class can \`implement\` MULTIPLE interfaces — and an interface itself can \`extend\` multiple other interfaces. This gives you a highly flexible, composable architecture that bypasses the single-inheritance limit.
 
-\`\`\`mermaid
-graph LR
-    P["Printer<br/>print()"] --> M["MultiFunctionDevice<br/>print() + scan()"]
-    S["Scanner<br/>scan()"] --> M
+\`\`\`diagram
+interface-composition
 \`\`\`
 
 \`\`\`ts
@@ -1313,10 +1285,8 @@ interface AllInOne extends Printer, Scanner {
 A class is limited to \`extend\`ing one parent, but it can \`implement\` several interfaces at once — and interfaces themselves can \`extend\` multiple others — which is the composable escape hatch around single inheritance, since an interface carries zero runtime logic or performance cost compared to an abstract class.`,
         contentTh: `ใน TypeScript (เหมือนภาษา OOP ส่วนใหญ่) คลาสหนึ่งสามารถ \`extend\` parent class ได้แค่ **1 ตัว** เท่านั้น แต่คลาสสามารถ \`implement\` interface ได้**หลายตัว** — และตัว interface เองก็ \`extend\` interface อื่นได้หลายตัวเช่นกัน สิ่งนี้ทำให้ได้สถาปัตยกรรมที่ยืดหยุ่นและประกอบกันได้ (composable) โดยข้ามข้อจำกัดของ single inheritance
 
-\`\`\`mermaid
-graph LR
-    P["Printer<br/>print()"] --> M["MultiFunctionDevice<br/>print() + scan()"]
-    S["Scanner<br/>scan()"] --> M
+\`\`\`diagram
+interface-composition
 \`\`\`
 
 \`\`\`ts
@@ -1371,10 +1341,8 @@ textStorage.addItem(42); // ❌ Error: Argument of type 'number' is not assignab
 
 Dynamic type instantiation: one generic template, \`class Box<T> { value: T }\`, produces distinct concrete shapes on demand — \`Box<string>\` (\`value: string\`), \`Box<number>\` (\`value: number\`), and so on.
 
-\`\`\`mermaid
-graph TD
-    Box["class Box(T)<br/>value: T"] --> BS["Box(string)<br/>value: 'Hi'"]
-    Box --> BN["Box(number)<br/>value: 42"]
+\`\`\`diagram
+generic-box
 \`\`\`
 
 ## Conclusion
@@ -1398,10 +1366,8 @@ textStorage.addItem(42); // ❌ Error: Argument of type 'number' is not assignab
 
 การสร้างชนิดข้อมูลแบบไดนามิก: template แบบ generic ตัวเดียว \`class Box<T> { value: T }\` สามารถสร้างรูปแบบที่เจาะจงได้หลายแบบตามต้องการ เช่น \`Box<string>\` (\`value: string\`), \`Box<number>\` (\`value: number\`) และอื่นๆ
 
-\`\`\`mermaid
-graph TD
-    Box["class Box(T)<br/>value: T"] --> BS["Box(string)<br/>value: 'Hi'"]
-    Box --> BN["Box(number)<br/>value: 42"]
+\`\`\`diagram
+generic-box
 \`\`\`
 
 ## สรุป

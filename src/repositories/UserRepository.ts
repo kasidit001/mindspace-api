@@ -25,6 +25,6 @@ export function create(data: CreateUserData) {
   return User.create(data);
 }
 
-export function update(user: User, fields: { name?: string; roleId?: string; passwordHash?: string }) {
+export function update(user: User, fields: { name?: string; roleId?: number; passwordHash?: string }) {
   return user.update(fields);
 }
