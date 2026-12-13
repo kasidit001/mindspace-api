@@ -1,3 +1,5 @@
+import type { AuthUser } from "../utils/authUser";
+
 export interface SignupInput {
   name: string;
   email: string;
@@ -11,7 +13,7 @@ export interface LoginInput {
 
 export interface AuthResult {
   token: string;
-  user: { id: string; name: string; email: string; role: string };
+  user: AuthUser;
 }
 
 export interface GoogleLoginInput {

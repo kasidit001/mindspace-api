@@ -29,11 +29,13 @@ export async function listCoursesWithCounts(): Promise<AdminCourseRow[]> {
     id: string;
     title: string;
     slug: string;
+    description_en: string | null;
+    description_th: string | null;
     published: boolean;
     lesson_count: number;
     assigned_user_count: number;
   }>(
-    `SELECT c.id, c.title, c.slug, c.published,
+    `SELECT c.id, c.title, c.slug, c.description_en, c.description_th, c.published,
             (SELECT COUNT(*) FROM lessons l WHERE l.course_id = c.id)::int AS lesson_count,
             (SELECT COUNT(*) FROM user_course_access a WHERE a.course_id = c.id)::int AS assigned_user_count
        FROM courses c
@@ -44,33 +46,37 @@ export async function listCoursesWithCounts(): Promise<AdminCourseRow[]> {
     id: r.id,
     title: r.title,
     slug: r.slug,
+    descriptionEn: r.description_en,
+    descriptionTh: r.description_th,
     published: r.published,
     lessonCount: r.lesson_count,
     assignedUserCount: r.assigned_user_count,
   }));
 }
 
-export async function getOverview(): Promise<AdminOverview> {
-  const [row] = await sequelize.query<{
-    user_count: number;
-    admin_count: number;
-    course_count: number;
-    published_count: number;
-    restricted_count: number;
-  }>(
+export async function getOverview(): Promise<{ [K in keyof AdminOverview]: number }> {
+  const [row] = await sequelize.query<Record<string, number>>(
     `SELECT (SELECT COUNT(*) FROM users)::int AS user_count,
             (SELECT COUNT(*) FROM users u JOIN roles r ON r.id = u.role_id WHERE r.name = 'SYSTEM_ADMIN')::int AS admin_count,
+            (SELECT COUNT(*) FROM roles)::int AS role_count,
             (SELECT COUNT(*) FROM courses)::int AS course_count,
             (SELECT COUNT(*) FROM courses WHERE published = true)::int AS published_count,
-            (SELECT COUNT(DISTINCT course_id) FROM user_course_access)::int AS restricted_count`,
+            (SELECT COUNT(DISTINCT course_id) FROM user_course_access)::int AS restricted_count,
+            (SELECT COUNT(*) FROM lessons)::int AS lesson_count,
+            (SELECT COALESCE(SUM(jsonb_array_length(labs)), 0) FROM lessons WHERE labs IS NOT NULL)::int AS lab_count,
+            (SELECT COUNT(*) FROM menu_items)::int AS menu_count`,
     { type: QueryTypes.SELECT }
   );
   return {
-    userCount: row!.user_count,
-    adminCount: row!.admin_count,
-    courseCount: row!.course_count,
-    publishedCourseCount: row!.published_count,
-    restrictedCourseCount: row!.restricted_count,
+    userCount: row!.user_count!,
+    adminCount: row!.admin_count!,
+    roleCount: row!.role_count!,
+    courseCount: row!.course_count!,
+    publishedCourseCount: row!.published_count!,
+    restrictedCourseCount: row!.restricted_count!,
+    lessonCount: row!.lesson_count!,
+    labCount: row!.lab_count!,
+    menuCount: row!.menu_count!,
   };
 }
 
