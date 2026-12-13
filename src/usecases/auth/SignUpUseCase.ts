@@ -30,5 +30,5 @@ export async function signup(input: SignupInput): Promise<AuthResult> {
   });
 
   const token = authService.signToken(user.id);
-  return { token, user: toAuthUser({ id: user.id, name: user.name, email: user.email, role: userRole }) };
+  return { token, user: toAuthUser({ id: user.id, name: user.name, email: user.email, passwordHash, role: userRole }) };
 }

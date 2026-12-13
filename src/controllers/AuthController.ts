@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { signup as signupUseCase } from "../usecases/auth/SignUpUseCase";
 import { login as loginUseCase } from "../usecases/auth/AuthenticationUseCase";
 import { googleLogin as googleLoginUseCase } from "../usecases/auth/GoogleAuthenticationUseCase";
+import { setPassword as setPasswordUseCase } from "../usecases/auth/SetPasswordUseCase";
 import { BadRequestError } from "../utils/errors";
 
 export async function signup(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -61,4 +62,24 @@ export async function googleLogin(req: Request, res: Response, next: NextFunctio
 
 export function me(req: Request, res: Response): void {
   res.json({ user: req.user });
+}
+
+export async function setPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const { currentPassword, newPassword } = req.body ?? {};
+
+  if (typeof newPassword !== "string" || newPassword.length < 6) {
+    next(new BadRequestError("'newPassword' must be a string of at least 6 characters"));
+    return;
+  }
+  if (currentPassword !== undefined && typeof currentPassword !== "string") {
+    next(new BadRequestError("'currentPassword' must be a string"));
+    return;
+  }
+
+  try {
+    await setPasswordUseCase({ userId: req.user!.id, currentPassword, newPassword });
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
 }

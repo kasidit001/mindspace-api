@@ -24,3 +24,7 @@ export function findByIdWithRole(id: number) {
 export function createUser(data: CreateUserData) {
   return userRepository.create(data);
 }
+
+export function updateUser(user: Parameters<typeof userRepository.update>[0], fields: Parameters<typeof userRepository.update>[1]) {
+  return userRepository.update(user, fields);
+}

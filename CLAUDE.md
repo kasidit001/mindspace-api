@@ -133,6 +133,7 @@ signup/login business rules (always assigns the `USER` role on signup — `SYSTE
 granted out of band, directly in the DB, never through this public endpoint; same error for
 "no such user" and "wrong password" on login, to avoid an account-enumeration oracle).
 `GET /api/auth/me` just echoes `req.user` — no usecase needed for that one.
+`PUT /api/auth/password` (`SetPasswordUseCase`) sets or changes the caller's own password: a Google-only account (`passwordHash` null, so `req.user.hasPassword` is false) may set one without a current password; an account that has one must send `currentPassword` (403 if wrong). Admin destructive actions (`deleteUser`) re-check the actor's password, so a Google-only admin must set one first.
 
 **Course access & admin console**: `user_course_access` (`UserCourseAccess` model, migration
 `20261213070000`) assigns users to courses. A course with **no** rows is open to everyone (once
