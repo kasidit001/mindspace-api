@@ -151,6 +151,10 @@ hub ส่งของ 2 ทาง: plugin กับกฎระดับระ�
 
 skill 3 ตัวสร้างงาน แล้ว skill อีก 4 ตัวรีวิวและทดสอบบน draft PR โดยมี hook ปล่อยให้ทำต่อกันทีละตัว
 
+\`\`\`diagram
+harness-ticket-to-pr
+\`\`\`
+
 แผนภาพ: implement-plan อ่าน Jira และดีไซน์ เขียนแผน implement สร้างตามแผน commit-push-pr commit push เปิด draft PR และเขียนไฟล์สถานะที่เริ่มสายทดสอบ
 กล่องในภาพ:
 - [ภายนอก] **Jira ticket** — เงื่อนไขรับงาน · flow
@@ -165,6 +169,10 @@ skill 3 ตัวสร้างงาน แล้ว skill อีก 4 ตั�
 ป้ายบนลูกศร: อ่าน + เริ่มงาน · อ่านดีไซน์ + แผนที่ code · เขียนแผน · อ่านแผน ติ๊กทีละข้อ · เขียน code · commit + push · เขียนสถานะ: self-review · เลือก Build now · คุณสั่งรันเอง
 
 \`implement-plan\` ตัดสินใจทุกอย่างและเขียนลงไฟล์แผน พร้อมกฎที่ code ต้องทำตาม และผล lint กับ typecheck ณ ตอนอนุมัติ \`implement\` อ่านแค่ไฟล์พวกนั้นกับกฎตอนเขียน code \`commit-push-pr\` เป็นจังหวะ commit เพียงจุดเดียว รันสแกนรหัสลับเสมอ รัน lint+typecheck เฉพาะเมื่อ commit ใหม่เป็นการ merge base เท่านั้น เทสของ ticket เขียนโดย \`implement-plan\` หลังอนุมัติ ก่อนมี code จริง (backend: เคส Apidog + unit/integration · frontend: Vitest ใน \`tests/unit/\` และ spec ใน \`tests/spec/\`) ส่วน \`implement\` สร้างจนเทสผ่าน และไม่เขียนเทสเอง
+
+\`\`\`diagram
+harness-testing-chain
+\`\`\`
 
 แผนภาพ: สายทดสอบบน draft PR: Stop hook อ่านไฟล์สถานะแล้วเริ่ม self-review, fix-pr, ui/api-testing และ finish-testing-chain ทีละขั้น แต่ละขั้นโพสต์ผลลง PR และขั้นสุดท้ายเขียน Jira ชีต และแจ้งแชตทีม
 กล่องในภาพ:
@@ -208,6 +216,10 @@ skill 3 ตัวสร้างงาน แล้ว skill อีก 4 ตั�
 
 skill วางแผน 2 ตัวรันจาก hub แล้วทิ้งไฟล์ไว้ ส่วนคนเดียวที่เขียน ticket คือ skill \`jira\`
 
+\`\`\`diagram
+harness-plan-to-ticket
+\`\`\`
+
 แผนภาพ: feature-scope ค้นข้อมูล code แล้วเผยแพร่หน้า scope, feature-plan เผยแพร่แผนและเขียน spec กับคิว, jira อ่าน spec แล้วเขียน ticket และลบคิว
 กล่องในภาพ:
 - [ภายนอก] **Code graph · GitHub** — ข้อเท็จจริงใน code · glossary · ADR
@@ -226,6 +238,10 @@ skill วางแผน 2 ตัวรันจาก hub แล้วทิ้
 *ตามเอกสารของ hub*
 
 แต่ละขั้นทิ้งไฟล์บันทึกไว้ให้ขั้นถัดไปอ่าน
+
+\`\`\`diagram
+harness-release
+\`\`\`
 
 แผนภาพ: release-check ตรวจก่อนปล่อยและรันเทส staging, commit-push-release เปิด PR 2 อัน, deploy-verify เช็ก production ด้วย GET, deploy-notify โพสต์แจ้งแชตทีม แต่ละขั้นทิ้งบันทึกให้ขั้นถัดไป
 กล่องในภาพ:
@@ -589,6 +605,10 @@ hub ส่งของ 2 ทาง: plugin กับกฎระดับระ�
 
 skill 3 ตัวสร้างงาน แล้ว skill อีก 4 ตัวรีวิวและทดสอบบน draft PR โดยมี hook ปล่อยให้ทำต่อกันทีละตัว
 
+\`\`\`diagram
+harness-ticket-to-pr
+\`\`\`
+
 แผนภาพ: implement-plan อ่าน Jira และดีไซน์ เขียนแผน implement สร้างตามแผน commit-push-pr commit push เปิด draft PR และเขียนไฟล์สถานะที่เริ่มสายทดสอบ
 กล่องในภาพ:
 - [ภายนอก] **Jira ticket** — เงื่อนไขรับงาน · flow
@@ -603,6 +623,10 @@ skill 3 ตัวสร้างงาน แล้ว skill อีก 4 ตั�
 ป้ายบนลูกศร: อ่าน + เริ่มงาน · อ่านดีไซน์ + แผนที่ code · เขียนแผน · อ่านแผน ติ๊กทีละข้อ · เขียน code · commit + push · เขียนสถานะ: self-review · เลือก Build now · คุณสั่งรันเอง
 
 \`implement-plan\` ตัดสินใจทุกอย่างและเขียนลงไฟล์แผน พร้อมกฎที่ code ต้องทำตาม และผล lint กับ typecheck ณ ตอนอนุมัติ \`implement\` อ่านแค่ไฟล์พวกนั้นกับกฎตอนเขียน code \`commit-push-pr\` เป็นจังหวะ commit เพียงจุดเดียว รันสแกนรหัสลับเสมอ รัน lint+typecheck เฉพาะเมื่อ commit ใหม่เป็นการ merge base เท่านั้น เทสของ ticket เขียนโดย \`implement-plan\` หลังอนุมัติ ก่อนมี code จริง (backend: เคส Apidog + unit/integration · frontend: Vitest ใน \`tests/unit/\` และ spec ใน \`tests/spec/\`) ส่วน \`implement\` สร้างจนเทสผ่าน และไม่เขียนเทสเอง
+
+\`\`\`diagram
+harness-testing-chain
+\`\`\`
 
 แผนภาพ: สายทดสอบบน draft PR: Stop hook อ่านไฟล์สถานะแล้วเริ่ม self-review, fix-pr, ui/api-testing และ finish-testing-chain ทีละขั้น แต่ละขั้นโพสต์ผลลง PR และขั้นสุดท้ายเขียน Jira ชีต และแจ้งแชตทีม
 กล่องในภาพ:
@@ -646,6 +670,10 @@ skill 3 ตัวสร้างงาน แล้ว skill อีก 4 ตั�
 
 skill วางแผน 2 ตัวรันจาก hub แล้วทิ้งไฟล์ไว้ ส่วนคนเดียวที่เขียน ticket คือ skill \`jira\`
 
+\`\`\`diagram
+harness-plan-to-ticket
+\`\`\`
+
 แผนภาพ: feature-scope ค้นข้อมูล code แล้วเผยแพร่หน้า scope, feature-plan เผยแพร่แผนและเขียน spec กับคิว, jira อ่าน spec แล้วเขียน ticket และลบคิว
 กล่องในภาพ:
 - [ภายนอก] **Code graph · GitHub** — ข้อเท็จจริงใน code · glossary · ADR
@@ -664,6 +692,10 @@ skill วางแผน 2 ตัวรันจาก hub แล้วทิ้
 *ตามเอกสารของ hub*
 
 แต่ละขั้นทิ้งไฟล์บันทึกไว้ให้ขั้นถัดไปอ่าน
+
+\`\`\`diagram
+harness-release
+\`\`\`
 
 แผนภาพ: release-check ตรวจก่อนปล่อยและรันเทส staging, commit-push-release เปิด PR 2 อัน, deploy-verify เช็ก production ด้วย GET, deploy-notify โพสต์แจ้งแชตทีม แต่ละขั้นทิ้งบันทึกให้ขั้นถัดไป
 กล่องในภาพ:
