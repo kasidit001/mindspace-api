@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { askQuestion as askQuestionUseCase } from "../usecases/chat/AskQuestionUseCase";
 import { streamAnswer as streamAnswerUseCase } from "../usecases/chat/StreamAnswerUseCase";
+import { viewerFrom, type Viewer } from "../utils/courseAccess";
 import { BadGatewayError, BadRequestError } from "../utils/errors";
 
 export async function ask(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -12,12 +13,12 @@ export async function ask(req: Request, res: Response, next: NextFunction): Prom
   }
 
   if (stream === true) {
-    await handleStreamingAsk(question.trim(), res);
+    await handleStreamingAsk(question.trim(), res, viewerFrom(req.user));
     return;
   }
 
   try {
-    const result = await askQuestionUseCase(question.trim());
+    const result = await askQuestionUseCase(question.trim(), viewerFrom(req.user));
     res.json(result);
   } catch (err) {
     console.error("[chat] askQuestion failed:", err);
@@ -25,7 +26,7 @@ export async function ask(req: Request, res: Response, next: NextFunction): Prom
   }
 }
 
-async function handleStreamingAsk(question: string, res: Response): Promise<void> {
+async function handleStreamingAsk(question: string, res: Response, viewer: Viewer): Promise<void> {
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
@@ -41,7 +42,7 @@ async function handleStreamingAsk(question: string, res: Response): Promise<void
   });
 
   try {
-    for await (const evt of streamAnswerUseCase(question)) {
+    for await (const evt of streamAnswerUseCase(question, viewer)) {
       if (clientGone) break;
       if (evt.type === "token") {
         send("token", { token: evt.token });

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authRateLimiter } from "../middlewares/rateLimit.middleware";
+import { adminRouter } from "./admin";
 import { authRouter } from "./auth";
 import { chatRouter } from "./chat";
 import { coursesRouter } from "./courses";
@@ -17,6 +18,7 @@ apiRouter.use("/auth/signup", authRateLimiter);
 apiRouter.use("/auth/login", authRateLimiter);
 apiRouter.use("/auth/google", authRateLimiter);
 apiRouter.use(authRouter);
+apiRouter.use(adminRouter);
 apiRouter.use(coursesRouter);
 apiRouter.use(chatRouter);
 apiRouter.use(progressRouter);

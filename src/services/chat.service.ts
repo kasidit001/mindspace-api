@@ -2,6 +2,7 @@ import { ChatOpenAI } from "@langchain/openai";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { CHAT_MODEL, OPENROUTER_BASE_URL } from "../utils/constants";
 import { searchSimilarChunks } from "./embedding.service";
+import type { Viewer } from "../utils/courseAccess";
 import type { RetrievedChunk } from "../interfaces/embedding.interface";
 import type { AskResult, StreamEvent } from "../interfaces/chat.interface";
 
@@ -49,8 +50,8 @@ function buildMessages(question: string, context: string) {
 }
 
 /** Retrieves relevant lesson chunks via pgvector, then asks the LLM to answer grounded in them. */
-export async function askQuestion(question: string): Promise<AskResult> {
-  const chunks = await searchSimilarChunks(question, 5);
+export async function askQuestion(question: string, viewer: Viewer): Promise<AskResult> {
+  const chunks = await searchSimilarChunks(question, viewer, 5);
 
   if (chunks.length === 0) {
     return {
@@ -73,8 +74,8 @@ export async function askQuestion(question: string): Promise<AskResult> {
  * (via ChatOpenAI's streaming API) so the caller can forward it as SSE. Ends with a
  * single "done" event carrying the references, mirroring askQuestion's return shape.
  */
-export async function* streamAnswer(question: string): AsyncGenerator<StreamEvent> {
-  const chunks = await searchSimilarChunks(question, 5);
+export async function* streamAnswer(question: string, viewer: Viewer): AsyncGenerator<StreamEvent> {
+  const chunks = await searchSimilarChunks(question, viewer, 5);
 
   if (chunks.length === 0) {
     yield { type: "token", token: "I don't have any lesson content indexed yet, so I can't answer that." };

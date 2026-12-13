@@ -134,6 +134,23 @@ granted out of band, directly in the DB, never through this public endpoint; sam
 "no such user" and "wrong password" on login, to avoid an account-enumeration oracle).
 `GET /api/auth/me` just echoes `req.user` — no usecase needed for that one.
 
+**Course access & admin console**: `user_course_access` (`UserCourseAccess` model, migration
+`20261213070000`) assigns users to courses. A course with **no** rows is open to everyone (once
+published); a course with **at least one** row is restricted to the assigned users and
+`SYSTEM_ADMIN`. `src/utils/courseAccess.ts` holds the one SQL condition (`accessSql` /
+`accessLiteral`) and the `Viewer` type (`viewerFrom(req.user)`); every reader of courses —
+`/api/courses`, `/api/courses/featured`, `/api/lessons/:id`, `/api/lessons/:id/complete`,
+`/api/drills`, `/api/search` and the pgvector retrieval behind `/api/chat/ask` — takes a
+`Viewer` and applies it, so a restricted course cannot leak through search or the tutor.
+Those routes use `optionalAuth` so a logged-in viewer is recognised. `SYSTEM_ADMIN` bypasses
+the access rule (and sees drafts on `/api/courses` and `/api/lessons/:id`, as before; search,
+chat and drills still exclude drafts). `/api/admin/*` (`src/routes/admin.ts`,
+`AdminController` -> `usecases/admin/AdminUseCases.ts` -> `admin.service.ts` ->
+`AdminRepository.ts`) is mounted behind `requireAuth` + `requireRole("SYSTEM_ADMIN")`: overview,
+list/create/update users (an admin cannot change their own role, and the last `SYSTEM_ADMIN`
+cannot be demoted), `PUT /admin/users/:id/courses` (replace a user's assignments) and
+`PATCH /admin/courses/:id` (publish/unpublish).
+
 **Search** is two independent systems, not one: `/api/search`
 (`src/repositories/SearchRepository.ts`) is Postgres full-text search (`to_tsvector`/
 `ts_rank`) for the Cmd+K "jump to this lesson" spotlight; the pgvector search above is only
