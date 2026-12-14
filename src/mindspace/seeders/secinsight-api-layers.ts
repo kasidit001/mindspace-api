@@ -3291,208 +3291,190 @@ function ruleStatus(rule: string): string {
         order: 38,
         sectionEn: "Standards Lab",
         sectionTh: "แล็บมาตรฐาน",
-        contentEn: `✿ SecInsight API · Backend ✿
-
-# โครงสร้างและกฎของ SecInsight API
-
-code แบ่งเป็นชั้น เรียกลงล่างได้ทางเดียว ข้อมูลจากภายนอกตรวจด้วย Zod (ส่วนใหญ่ที่ Controller) งานธุรกิจอยู่ใน UseCase และมีแค่ Repository ที่แตะฐานข้อมูล
-
-Bun TypeScript Express 5 Sequelize 6 MySQL 2 ฐาน Zod 4 ตรวจล่าสุด 2026-12-11
-
-7 ขั้นของ request แผนผังต้นไม้ ชนิดข้อมูล โฟลเดอร์ ตั้งชื่อ เส้นทางและสิทธิ์ ความปลอดภัย error และงานเบื้องหลัง คำสั่ง ก่อนรวม code ยังไม่ได้ตรวจ
-
-## 1 7 ขั้นของ request หนึ่งครั้ง หน้าที่: ตามเอกสาร จำนวนไฟล์: นับจาก code
-
-request ไหลจากบนลงล่าง แต่ละชั้นคุยได้แค่กับชั้นที่ติดกัน ชั้นล่างไม่เรียกย้อนขึ้นบน
+        contentEn: `<span class="rp-badge">✿ SecInsight API · Backend ✿</span>
+<p class="rp-title">โครงสร้างและกฎของ SecInsight API</p>
+<p class="rp-lead">code แบ่งเป็นชั้น เรียกลงล่างได้ทางเดียว ข้อมูลจากภายนอกตรวจด้วย Zod (ส่วนใหญ่ที่ Controller) งานธุรกิจอยู่ใน UseCase และมีแค่ Repository ที่แตะฐานข้อมูล</p>
+<div class="rp-chips">
+<span class="rp-chip">Bun</span><span class="rp-chip">TypeScript</span><span class="rp-chip">Express 5</span><span class="rp-chip">Sequelize 6</span><span class="rp-chip">MySQL 2 ฐาน</span><span class="rp-chip">Zod 4</span><span class="rp-chip">ตรวจล่าสุด 2026-12-11</span>
+</div>
+<nav class="rp-jump" aria-label="ไปที่หัวข้อ">
+<a href="#layers">7 ขั้นของ request</a><a href="#diagram">แผนผังต้นไม้</a><a href="#types">ชนิดข้อมูล</a><a href="#folders">โฟลเดอร์</a><a href="#naming">ตั้งชื่อ</a><a href="#routes">เส้นทางและสิทธิ์</a><a href="#security">ความปลอดภัย</a><a href="#runtime">error และงานเบื้องหลัง</a><a href="#commands">คำสั่ง</a><a href="#review">ก่อนรวม code</a><a href="#gaps">ยังไม่ได้ตรวจ</a>
+</nav>
+<div class="rp-head"><span class="rp-num">1</span><h2 id="layers">7 ขั้นของ request หนึ่งครั้ง</h2><span class="rp-tag rp-doc">หน้าที่: ตามเอกสาร</span><span class="rp-tag rp-ok">จำนวนไฟล์: นับจาก code</span></div>
+<p>request ไหลจากบนลงล่าง แต่ละชั้นคุยได้แค่กับชั้นที่ติดกัน ชั้นล่างไม่เรียกย้อนขึ้นบน</p>
 
 \`\`\`diagram
 si-api-request-flow
 \`\`\`
 
-- 1
-  ### Routes
-  22 ไฟล์ \`src/routes/\`
-  ทำ กำหนด URL กับ HTTP method แล้วผูกเข้ากับ method ของ Controller ติดตัวกั้นสิทธิ์ที่จุดต่อเส้นทาง
-- 2
-  ### Controller
-  22 ไฟล์ \`src/controllers/\`
-  ทำ แกะค่าจาก \`req.body\` \`req.query\` \`req.params\` ทีละ field ตรวจข้อมูลที่มาจากภายนอกด้วย Zod แล้วส่ง \`payload.data\` ให้ UseCase
-  ห้าม มี business logic เรียก Repository หรือสร้าง error response เอง ให้ใช้ \`try/catch\` แล้วส่งต่อด้วย \`next(error)\`
-- 3
-  ### UseCase
-  155 ไฟล์ \`src/usecases/\`
-  ทำ งานธุรกิจ 1 อย่างต่อ 1 ไฟล์ ตัดข้อมูลของผู้เรียก เช่น \`actorId\` ออกก่อนส่งต่อ เรียก Service และตรวจว่าผู้เรียกมีสิทธิ์กับข้อมูลชิ้นนั้น
-  ห้าม แตะฐานข้อมูลโดยตรง หรือรู้เรื่อง HTTP
-- 4
-  ### Service
-  43 ไฟล์ \`src/services/\`
-  ทำ ฟังก์ชันที่ใช้ซ้ำได้ของแต่ละเรื่อง รับ \`T*Payload\` ของตัวเอง ไม่รับชนิดข้อมูลของ HTTP
-  ห้าม ประสานงานหลายขั้นที่ซับซ้อน งานนั้นเป็นของ UseCase
-- 5
-  ### Repository
-  41 ไฟล์ \`src/repositories/\`
-  ทำ อ่านและเขียนฐานข้อมูลทั้งหมด เป็นชั้นเดียวที่ใช้ Sequelize บันทึกคำสั่งที่ยิงด้วย \`Logger.debug\`
-  ห้าม มี business logic
-- 6
-  ### Model
-  44 ไฟล์ \`src/models/\`
-  ทำ นิยามตาราง คอลัมน์ และความสัมพันธ์ระหว่างตาราง
-  ห้าม มี business logic
-- 7
-  ### Database
-  MySQL 2 ฐาน
-  มี \`secinsight\` เก็บข้อมูลของแอป และ \`misp\` เก็บข้อมูลจาก MISP ซึ่งส่วนใหญ่อ่านอย่างเดียว
-
-## ◎ แผนผังต้นไม้ของ 7 ชั้น หน้าที่: ตามเอกสาร Zod และจำนวนไฟล์: นับจาก code
-
-กดที่ชื่อชั้นเพื่อพับหรือกางกิ่งของชั้นนั้น แต่ละชั้นมี 4 ใบ: ทำ ห้าม ส่งต่อ และ Zod
-
-กางทั้งหมด พับทั้งหมด
-
-- request หนึ่งครั้ง · ไหลลง ↓ ผลย้อนกลับขึ้น ↑
-  - 1 Routes \`src/routes/\` 22 ไฟล์ ▶
-    - ทำ กำหนด URL กับ HTTP method แล้วผูกเข้ากับ method ของ Controller ติดตัวกั้นสิทธิ์ที่จุดต่อเส้นทาง
-    - ห้าม มี business logic
-    - ส่งต่อ HTTP request ให้ Controller
-    - Zod ตัวกั้น (middleware) บางตัวอ่าน \`req.body\` เองแล้วตรวจด้วย Zod เช่น \`forgotPasswordEmailRateLimit\`
-  - 2 Controller \`src/controllers/\` 22 ไฟล์ ▶
-    - ทำ แกะค่าจาก \`req.body\` \`req.query\` \`req.params\` ทีละ field แล้วส่ง \`payload.data\` ให้ UseCase
-    - ห้าม มี business logic · เรียก Repository · สร้าง error response เอง (ใช้ \`try/catch\` แล้ว \`next(error)\`)
-    - ส่งต่อ \`T*Request\` ที่ผ่านการตรวจแล้ว
-    - Zod ตรวจข้อมูลที่มาจากภายนอก (\`parse\`/\`safeParse\` 146 จุด) ได้ \`T*Request\` ออกมา
-  - 3 UseCase \`src/usecases/\` 155 ไฟล์ ▶
-    - ทำ งานธุรกิจ 1 อย่างต่อ 1 ไฟล์ · ตัดข้อมูลผู้เรียก (\`actorId\`) ออกก่อนส่งต่อ · เรียก Service · ตรวจสิทธิ์กับข้อมูลชิ้นนั้น
-    - ห้าม แตะฐานข้อมูลโดยตรง · รู้เรื่อง HTTP
-    - ส่งต่อ \`T*Payload\` ของ Service
-    - Zod ไม่ตรวจซ้ำ ข้อมูลที่รับมาเป็น \`T*Request\` ที่ตรวจแล้ว
-  - 4 Service \`src/services/\` 43 ไฟล์ ▶
-    - ทำ ฟังก์ชันที่ใช้ซ้ำได้ของแต่ละเรื่อง รับ \`T*Payload\` ของตัวเอง แล้วเรียก Repository
-    - ห้าม ประสานงานหลายขั้นที่ซับซ้อน (งานของ UseCase) · รับชนิดข้อมูลของ HTTP
-    - ส่งต่อ \`T*Payload\` ของ Repository
-    - Zod ปกติไม่ตรวจ แต่ 2 จุดตรวจค่าก่อนใช้: \`CveService\` (ค่า \`days\`) และ \`CveTrendDailyService\` (ค่า window ของแต่ละแถว)
-  - 5 Repository \`src/repositories/\` 41 ไฟล์ ▶
-    - ทำ อ่านและเขียนฐานข้อมูลทั้งหมด เป็นชั้นเดียวที่ใช้ Sequelize · บันทึกคำสั่งที่ยิงด้วย \`Logger.debug\`
-    - ห้าม มี business logic
-    - ส่งต่อ query ผ่าน Model
-    - Zod ไม่ตรวจ ใช้ \`T*Payload\` ที่เป็น \`type\` ธรรมดา
-  - 6 Model \`src/models/\` 44 ไฟล์ ▶
-    - ทำ นิยามตาราง คอลัมน์ และความสัมพันธ์ระหว่างตาราง ชื่อไฟล์เป็นชื่อ entity เช่น \`Event.ts\`
-    - ห้าม มี business logic
-    - Zod นิยามรูปร่างข้อมูลของโมเดลใน \`src/schema/models/\` (42 ไฟล์)
-  - 7 Database \`MySQL 2 ฐาน\` secinsight · misp ▶
-    - มี \`secinsight\` เก็บข้อมูลของแอป · \`misp\` เก็บข้อมูลจาก MISP ส่วนใหญ่อ่านอย่างเดียว
-    - เข้าถึง ผ่าน Repository ทาง Model เท่านั้น
-
-## 2 ชนิดข้อมูลเปลี่ยนทุกครั้งที่ข้ามชั้น ตรวจกับ code แล้ว
-
-แต่ละรอยต่อมีชนิดข้อมูลของตัวเอง ห้ามใช้ร่วมกัน เพราะรูปร่างที่เหมือนกันวันนี้จะต่างกันในวันหน้า Zod ใช้ตรวจข้อมูลที่มาจากภายนอก ส่วนข้อมูลที่ส่งกันเองภายในใช้ \`type\` ธรรมดาและไม่ตรวจซ้ำ
-
-| รอยต่อ | ชนิด | สร้างด้วย | อยู่ที่ |
-| --- | --- | --- | --- |
-| Controller → UseCase | \`T*Request\` | Zod จาก \`S*Request\` | \`src/schema/requests/<domain>/\` |
-| UseCase → Service | \`T*Payload\` | \`type\` ธรรมดา ไม่ใช้ Zod | \`src/schema/payloads/services/\` |
-| Service → Repository | \`T*Payload\` | \`type\` ธรรมดา ไม่ใช้ Zod | \`src/schema/payloads/repositories/\` |
-| ผลลัพธ์ที่ส่งกลับ | \`I*Response\` | \`interface\` | \`src/interfaces/<domain>/\` |
-
-ไฟล์ payload ยังขึ้นต้นด้วย \`S\` เช่น \`SEventServicePayload.ts\` แต่ข้างในมีแค่ \`T*\` ไฟล์ payload 83 ไฟล์ไม่มีไฟล์ใด import Zod
-
-## 3 แผนที่โฟลเดอร์ใน \`src/\` ตรวจกับ code แล้ว
-
-\`routes/\` \`health\` \`public\` และ \`v1/\` ที่รวมเส้นทางมีเลขรุ่นทั้งหมด
-
-\`schema/\` ชนิดข้อมูลขาเข้า \`requests/\` และของแต่ละชั้น \`payloads/\`
-
-\`interfaces/\` รูปร่างของผลลัพธ์ที่ส่งกลับ แยกตามเรื่อง
-
-\`middleware/\` ตัวกั้น 7 ไฟล์: ตรวจตัวตนและบทบาท หัวข้อ cache งานตามเวลา จำกัดความถี่ reCAPTCHA log และตัวจัดการ error
-
-\`cron/\` จุดเริ่มของงานตามเวลา 7 งาน
-
-\`helper/<domain>/\` ฟังก์ชันธุรกิจล้วน ไม่อ่านไม่เขียนอะไร เรียกได้จาก Service เท่านั้น
-
-\`utils/\` เครื่องมือกลางที่ไม่ผูกกับธุรกิจ และ \`constants.ts\`
-
-\`config/\` จุดเดียวที่อ่านค่าตั้งจากสภาพแวดล้อม ห้ามใช้ \`process.env\` ใน Service UseCase หรือ middleware
-
-\`infrastructure/\` การเชื่อมต่อออกนอก เช่นฐานข้อมูล และการเปิด server
-
-\`errors/\` ชนิด error ทั้งหมด สืบจาก \`AppError\`
-
-\`abstracts/\` คลาสแม่ของ Controller UseCase และ Service
-
-\`sequelize/\` ไฟล์ปรับโครงสร้างฐานข้อมูลและข้อมูลตั้งต้น แยกตามฐาน
-
-## 4 กฎตั้งชื่อ ตรวจกับ code แล้ว
-
-| สิ่งที่ตั้งชื่อ | รูปแบบ | ตัวอย่างจริง |
-| --- | --- | --- |
-| ไฟล์ Controller | \`<Entity>Controller.ts\` | \`AiInsightController.ts\` |
-| ไฟล์ UseCase | \`<Action><Entity>UseCase.ts\` | \`ForgotPasswordUseCase.ts\` |
-| ไฟล์ Service | \`<Entity>Service.ts\` | \`EventService.ts\` |
-| ไฟล์ Repository | \`<Entity>Repository.ts\` | \`EventRepository.ts\` |
-| ไฟล์ Model | ชื่อ entity อย่างเดียว ไม่มีคำต่อท้าย | \`Event.ts\` \`KevProfile.ts\` |
-| ไฟล์ route | \`<domain>.routes.ts\` | \`auth.routes.ts\` |
-| ไฟล์ helper | camelCase | \`buildNewsCorpus.ts\` |
-| ไฟล์อื่น | PascalCase ยกเว้น \`index.ts\` | \`Pagination.ts\` |
-| โฟลเดอร์ | kebab-case ยกเว้นใน \`src/helper/\` ที่เป็น camelCase | \`organization-admin\` \`newsCorpus\` |
-| ตารางฐานข้อมูล | snake\\_case | \`users\` \`kev_profiles\` |
-| URL | kebab-case | \`/api/v1/thai-threat-news\` |
-| ตัวแปรและฟังก์ชัน | camelCase | \`findByEmail\` |
-| คลาส | PascalCase | \`EmailService\` |
-| method ของ Controller | camelCase ไม่ต่อท้ายด้วย \`Controller\` | \`runCveSync\` |
-
-## 5 เส้นทางและตัวกั้นสิทธิ์ ตรวจกับ code แล้ว
-
-ตัวกั้นสำหรับคนที่ล็อกอินติดที่จุดต่อเส้นทางใน \`src/routes/v1/index.ts\` ไม่ติดทีละ route ทุกเส้นทางใต้ \`/api\` ผ่านตัวจำกัดความถี่กลางก่อนเสมอ
+<ol class="rp-ladder">
+<li class="rp-rung"><div class="rp-dot">1</div><div class="rp-card"><div class="rp-rt"><h3>Routes</h3><span class="rp-chip">22 ไฟล์</span><code>src/routes/</code></div>
+<div class="rp-row"><span class="rp-lab rp-do">ทำ</span><span>กำหนด URL กับ HTTP method แล้วผูกเข้ากับ method ของ Controller ติดตัวกั้นสิทธิ์ที่จุดต่อเส้นทาง</span></div></div></li>
+<li class="rp-rung"><div class="rp-dot">2</div><div class="rp-card"><div class="rp-rt"><h3>Controller</h3><span class="rp-chip">22 ไฟล์</span><code>src/controllers/</code></div>
+<div class="rp-row"><span class="rp-lab rp-do">ทำ</span><span>แกะค่าจาก <code>req.body</code> <code>req.query</code> <code>req.params</code> ทีละ field ตรวจข้อมูลที่มาจากภายนอกด้วย Zod แล้วส่ง <code>payload.data</code> ให้ UseCase</span></div>
+<div class="rp-row"><span class="rp-lab rp-dont">ห้าม</span><span>มี business logic เรียก Repository หรือสร้าง error response เอง ให้ใช้ <code>try/catch</code> แล้วส่งต่อด้วย <code>next(error)</code></span></div></div></li>
+<li class="rp-rung"><div class="rp-dot">3</div><div class="rp-card"><div class="rp-rt"><h3>UseCase</h3><span class="rp-chip">155 ไฟล์</span><code>src/usecases/</code></div>
+<div class="rp-row"><span class="rp-lab rp-do">ทำ</span><span>งานธุรกิจ 1 อย่างต่อ 1 ไฟล์ ตัดข้อมูลของผู้เรียก เช่น <code>actorId</code> ออกก่อนส่งต่อ เรียก Service และตรวจว่าผู้เรียกมีสิทธิ์กับข้อมูลชิ้นนั้น</span></div>
+<div class="rp-row"><span class="rp-lab rp-dont">ห้าม</span><span>แตะฐานข้อมูลโดยตรง หรือรู้เรื่อง HTTP</span></div></div></li>
+<li class="rp-rung"><div class="rp-dot">4</div><div class="rp-card"><div class="rp-rt"><h3>Service</h3><span class="rp-chip">43 ไฟล์</span><code>src/services/</code></div>
+<div class="rp-row"><span class="rp-lab rp-do">ทำ</span><span>ฟังก์ชันที่ใช้ซ้ำได้ของแต่ละเรื่อง รับ <code>T*Payload</code> ของตัวเอง ไม่รับชนิดข้อมูลของ HTTP</span></div>
+<div class="rp-row"><span class="rp-lab rp-dont">ห้าม</span><span>ประสานงานหลายขั้นที่ซับซ้อน งานนั้นเป็นของ UseCase</span></div></div></li>
+<li class="rp-rung"><div class="rp-dot">5</div><div class="rp-card"><div class="rp-rt"><h3>Repository</h3><span class="rp-chip">41 ไฟล์</span><code>src/repositories/</code></div>
+<div class="rp-row"><span class="rp-lab rp-do">ทำ</span><span>อ่านและเขียนฐานข้อมูลทั้งหมด เป็นชั้นเดียวที่ใช้ Sequelize บันทึกคำสั่งที่ยิงด้วย <code>Logger.debug</code></span></div>
+<div class="rp-row"><span class="rp-lab rp-dont">ห้าม</span><span>มี business logic</span></div></div></li>
+<li class="rp-rung"><div class="rp-dot">6</div><div class="rp-card"><div class="rp-rt"><h3>Model</h3><span class="rp-chip">44 ไฟล์</span><code>src/models/</code></div>
+<div class="rp-row"><span class="rp-lab rp-do">ทำ</span><span>นิยามตาราง คอลัมน์ และความสัมพันธ์ระหว่างตาราง</span></div>
+<div class="rp-row"><span class="rp-lab rp-dont">ห้าม</span><span>มี business logic</span></div></div></li>
+<li class="rp-rung"><div class="rp-dot">7</div><div class="rp-card"><div class="rp-rt"><h3>Database</h3><span class="rp-chip">MySQL 2 ฐาน</span></div>
+<div class="rp-row"><span class="rp-lab rp-do">มี</span><span><code>secinsight</code> เก็บข้อมูลของแอป และ <code>misp</code> เก็บข้อมูลจาก MISP ซึ่งส่วนใหญ่อ่านอย่างเดียว</span></div></div></li>
+</ol>
+<div class="rp-head"><span class="rp-num">◎</span><h2 id="diagram">แผนผังต้นไม้ของ 7 ชั้น</h2><span class="rp-tag rp-doc">หน้าที่: ตามเอกสาร</span><span class="rp-tag rp-ok">Zod และจำนวนไฟล์: นับจาก code</span></div>
+<p>กดที่ชื่อชั้นเพื่อพับหรือกางกิ่งของชั้นนั้น แต่ละชั้นมี 4 ใบ: ทำ ห้าม ส่งต่อ และ Zod</p>
+<div class="rp-card rp-tr-wrap">
+<div class="rp-tr-bar"><button type="button" data-tree="open">กางทั้งหมด</button><button type="button" data-tree="close">พับทั้งหมด</button></div>
+<ul class="rp-tr">
+<li><span class="rp-tr-root">request หนึ่งครั้ง · ไหลลง ↓ ผลย้อนกลับขึ้น ↑</span>
+<ul>
+<li><details open><summary><span class="rp-n">1</span><span class="rp-nm">Routes</span><code>src/routes/</code><span class="rp-chip">22 ไฟล์</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">ทำ</span><span>กำหนด URL กับ HTTP method แล้วผูกเข้ากับ method ของ Controller ติดตัวกั้นสิทธิ์ที่จุดต่อเส้นทาง</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-no">ห้าม</span><span>มี business logic</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-ty">ส่งต่อ</span><span>HTTP request ให้ Controller</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-zd">Zod</span><span>ตัวกั้น (middleware) บางตัวอ่าน <code>req.body</code> เองแล้วตรวจด้วย Zod เช่น <code>forgotPasswordEmailRateLimit</code></span></li>
+</ul></details></li>
+<li><details open><summary><span class="rp-n">2</span><span class="rp-nm">Controller</span><code>src/controllers/</code><span class="rp-chip">22 ไฟล์</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">ทำ</span><span>แกะค่าจาก <code>req.body</code> <code>req.query</code> <code>req.params</code> ทีละ field แล้วส่ง <code>payload.data</code> ให้ UseCase</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-no">ห้าม</span><span>มี business logic · เรียก Repository · สร้าง error response เอง (ใช้ <code>try/catch</code> แล้ว <code>next(error)</code>)</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-ty">ส่งต่อ</span><span><code>T*Request</code> ที่ผ่านการตรวจแล้ว</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-zd">Zod</span><span>ตรวจข้อมูลที่มาจากภายนอก (<code>parse</code>/<code>safeParse</code> 146 จุด) ได้ <code>T*Request</code> ออกมา</span></li>
+</ul></details></li>
+<li><details open><summary><span class="rp-n">3</span><span class="rp-nm">UseCase</span><code>src/usecases/</code><span class="rp-chip">155 ไฟล์</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">ทำ</span><span>งานธุรกิจ 1 อย่างต่อ 1 ไฟล์ · ตัดข้อมูลผู้เรียก (<code>actorId</code>) ออกก่อนส่งต่อ · เรียก Service · ตรวจสิทธิ์กับข้อมูลชิ้นนั้น</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-no">ห้าม</span><span>แตะฐานข้อมูลโดยตรง · รู้เรื่อง HTTP</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-ty">ส่งต่อ</span><span><code>T*Payload</code> ของ Service</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-zd">Zod</span><span>ไม่ตรวจซ้ำ ข้อมูลที่รับมาเป็น <code>T*Request</code> ที่ตรวจแล้ว</span></li>
+</ul></details></li>
+<li><details open><summary><span class="rp-n">4</span><span class="rp-nm">Service</span><code>src/services/</code><span class="rp-chip">43 ไฟล์</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">ทำ</span><span>ฟังก์ชันที่ใช้ซ้ำได้ของแต่ละเรื่อง รับ <code>T*Payload</code> ของตัวเอง แล้วเรียก Repository</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-no">ห้าม</span><span>ประสานงานหลายขั้นที่ซับซ้อน (งานของ UseCase) · รับชนิดข้อมูลของ HTTP</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-ty">ส่งต่อ</span><span><code>T*Payload</code> ของ Repository</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-zd">Zod</span><span>ปกติไม่ตรวจ แต่ 2 จุดตรวจค่าก่อนใช้: <code>CveService</code> (ค่า <code>days</code>) และ <code>CveTrendDailyService</code> (ค่า window ของแต่ละแถว)</span></li>
+</ul></details></li>
+<li><details open><summary><span class="rp-n">5</span><span class="rp-nm">Repository</span><code>src/repositories/</code><span class="rp-chip">41 ไฟล์</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">ทำ</span><span>อ่านและเขียนฐานข้อมูลทั้งหมด เป็นชั้นเดียวที่ใช้ Sequelize · บันทึกคำสั่งที่ยิงด้วย <code>Logger.debug</code></span></li>
+<li class="rp-leaf"><span class="rp-lb rp-no">ห้าม</span><span>มี business logic</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-ty">ส่งต่อ</span><span>query ผ่าน Model</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-zd">Zod</span><span>ไม่ตรวจ ใช้ <code>T*Payload</code> ที่เป็น <code>type</code> ธรรมดา</span></li>
+</ul></details></li>
+<li><details open><summary><span class="rp-n">6</span><span class="rp-nm">Model</span><code>src/models/</code><span class="rp-chip">44 ไฟล์</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">ทำ</span><span>นิยามตาราง คอลัมน์ และความสัมพันธ์ระหว่างตาราง ชื่อไฟล์เป็นชื่อ entity เช่น <code>Event.ts</code></span></li>
+<li class="rp-leaf"><span class="rp-lb rp-no">ห้าม</span><span>มี business logic</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-zd">Zod</span><span>นิยามรูปร่างข้อมูลของโมเดลใน <code>src/schema/models/</code> (42 ไฟล์)</span></li>
+</ul></details></li>
+<li><details open><summary><span class="rp-n">7</span><span class="rp-nm">Database</span><code>MySQL 2 ฐาน</code><span class="rp-chip">secinsight · misp</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">มี</span><span><code>secinsight</code> เก็บข้อมูลของแอป · <code>misp</code> เก็บข้อมูลจาก MISP ส่วนใหญ่อ่านอย่างเดียว</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-ty">เข้าถึง</span><span>ผ่าน Repository ทาง Model เท่านั้น</span></li>
+</ul></details></li>
+</ul></li>
+</ul>
+</div>
+<div class="rp-head"><span class="rp-num">2</span><h2 id="types">ชนิดข้อมูลเปลี่ยนทุกครั้งที่ข้ามชั้น</h2><span class="rp-tag rp-ok">ตรวจกับ code แล้ว</span></div>
+<p>แต่ละรอยต่อมีชนิดข้อมูลของตัวเอง ห้ามใช้ร่วมกัน เพราะรูปร่างที่เหมือนกันวันนี้จะต่างกันในวันหน้า Zod ใช้ตรวจข้อมูลที่มาจากภายนอก ส่วนข้อมูลที่ส่งกันเองภายในใช้ <code>type</code> ธรรมดาและไม่ตรวจซ้ำ</p>
+<div class="rp-card rp-scroll"><table>
+<thead><tr><th>รอยต่อ</th><th>ชนิด</th><th>สร้างด้วย</th><th>อยู่ที่</th></tr></thead>
+<tbody>
+<tr><td>Controller → UseCase</td><td><code>T*Request</code></td><td>Zod จาก <code>S*Request</code></td><td><code>src/schema/requests/&lt;domain&gt;/</code></td></tr>
+<tr><td>UseCase → Service</td><td><code>T*Payload</code></td><td><code>type</code> ธรรมดา ไม่ใช้ Zod</td><td><code>src/schema/payloads/services/</code></td></tr>
+<tr><td>Service → Repository</td><td><code>T*Payload</code></td><td><code>type</code> ธรรมดา ไม่ใช้ Zod</td><td><code>src/schema/payloads/repositories/</code></td></tr>
+<tr><td>ผลลัพธ์ที่ส่งกลับ</td><td><code>I*Response</code></td><td><code>interface</code></td><td><code>src/interfaces/&lt;domain&gt;/</code></td></tr>
+</tbody></table></div>
+<p class="rp-note">ไฟล์ payload ยังขึ้นต้นด้วย <code>S</code> เช่น <code>SEventServicePayload.ts</code> แต่ข้างในมีแค่ <code>T*</code> ไฟล์ payload 83 ไฟล์ไม่มีไฟล์ใด import Zod</p>
+<div class="rp-head"><span class="rp-num">3</span><h2 id="folders">แผนที่โฟลเดอร์ใน <code>src/</code></h2><span class="rp-tag rp-ok">ตรวจกับ code แล้ว</span></div>
+<div class="rp-grid">
+<div class="rp-card rp-mini"><code>routes/</code><span><code>health</code> <code>public</code> และ <code>v1/</code> ที่รวมเส้นทางมีเลขรุ่นทั้งหมด</span></div>
+<div class="rp-card rp-mini"><code>schema/</code><span>ชนิดข้อมูลขาเข้า <code>requests/</code> และของแต่ละชั้น <code>payloads/</code></span></div>
+<div class="rp-card rp-mini"><code>interfaces/</code><span>รูปร่างของผลลัพธ์ที่ส่งกลับ แยกตามเรื่อง</span></div>
+<div class="rp-card rp-mini"><code>middleware/</code><span>ตัวกั้น 7 ไฟล์: ตรวจตัวตนและบทบาท หัวข้อ cache งานตามเวลา จำกัดความถี่ reCAPTCHA log และตัวจัดการ error</span></div>
+<div class="rp-card rp-mini"><code>cron/</code><span>จุดเริ่มของงานตามเวลา 7 งาน</span></div>
+<div class="rp-card rp-mini"><code>helper/&lt;domain&gt;/</code><span>ฟังก์ชันธุรกิจล้วน ไม่อ่านไม่เขียนอะไร เรียกได้จาก Service เท่านั้น</span></div>
+<div class="rp-card rp-mini"><code>utils/</code><span>เครื่องมือกลางที่ไม่ผูกกับธุรกิจ และ <code>constants.ts</code></span></div>
+<div class="rp-card rp-mini"><code>config/</code><span>จุดเดียวที่อ่านค่าตั้งจากสภาพแวดล้อม ห้ามใช้ <code>process.env</code> ใน Service UseCase หรือ middleware</span></div>
+<div class="rp-card rp-mini"><code>infrastructure/</code><span>การเชื่อมต่อออกนอก เช่นฐานข้อมูล และการเปิด server</span></div>
+<div class="rp-card rp-mini"><code>errors/</code><span>ชนิด error ทั้งหมด สืบจาก <code>AppError</code></span></div>
+<div class="rp-card rp-mini"><code>abstracts/</code><span>คลาสแม่ของ Controller UseCase และ Service</span></div>
+<div class="rp-card rp-mini"><code>sequelize/</code><span>ไฟล์ปรับโครงสร้างฐานข้อมูลและข้อมูลตั้งต้น แยกตามฐาน</span></div>
+</div>
+<div class="rp-head"><span class="rp-num">4</span><h2 id="naming">กฎตั้งชื่อ</h2><span class="rp-tag rp-ok">ตรวจกับ code แล้ว</span></div>
+<div class="rp-card rp-scroll"><table>
+<thead><tr><th>สิ่งที่ตั้งชื่อ</th><th>รูปแบบ</th><th>ตัวอย่างจริง</th></tr></thead>
+<tbody>
+<tr><td>ไฟล์ Controller</td><td><code>&lt;Entity&gt;Controller.ts</code></td><td><code>AiInsightController.ts</code></td></tr>
+<tr><td>ไฟล์ UseCase</td><td><code>&lt;Action&gt;&lt;Entity&gt;UseCase.ts</code></td><td><code>ForgotPasswordUseCase.ts</code></td></tr>
+<tr><td>ไฟล์ Service</td><td><code>&lt;Entity&gt;Service.ts</code></td><td><code>EventService.ts</code></td></tr>
+<tr><td>ไฟล์ Repository</td><td><code>&lt;Entity&gt;Repository.ts</code></td><td><code>EventRepository.ts</code></td></tr>
+<tr><td>ไฟล์ Model</td><td>ชื่อ entity อย่างเดียว ไม่มีคำต่อท้าย</td><td><code>Event.ts</code> <code>KevProfile.ts</code></td></tr>
+<tr><td>ไฟล์ route</td><td><code>&lt;domain&gt;.routes.ts</code></td><td><code>auth.routes.ts</code></td></tr>
+<tr><td>ไฟล์ helper</td><td>camelCase</td><td><code>buildNewsCorpus.ts</code></td></tr>
+<tr><td>ไฟล์อื่น</td><td>PascalCase ยกเว้น <code>index.ts</code></td><td><code>Pagination.ts</code></td></tr>
+<tr><td>โฟลเดอร์</td><td>kebab-case ยกเว้นใน <code>src/helper/</code> ที่เป็น camelCase</td><td><code>organization-admin</code> <code>newsCorpus</code></td></tr>
+<tr><td>ตารางฐานข้อมูล</td><td>snake_case</td><td><code>users</code> <code>kev_profiles</code></td></tr>
+<tr><td>URL</td><td>kebab-case</td><td><code>/api/v1/thai-threat-news</code></td></tr>
+<tr><td>ตัวแปรและฟังก์ชัน</td><td>camelCase</td><td><code>findByEmail</code></td></tr>
+<tr><td>คลาส</td><td>PascalCase</td><td><code>EmailService</code></td></tr>
+<tr><td>method ของ Controller</td><td>camelCase ไม่ต่อท้ายด้วย <code>Controller</code></td><td><code>runCveSync</code></td></tr>
+</tbody></table></div>
+<div class="rp-head"><span class="rp-num">5</span><h2 id="routes">เส้นทางและตัวกั้นสิทธิ์</h2><span class="rp-tag rp-ok">ตรวจกับ code แล้ว</span></div>
+<p>ตัวกั้นสำหรับคนที่ล็อกอินติดที่จุดต่อเส้นทางใน <code>src/routes/v1/index.ts</code> ไม่ติดทีละ route ทุกเส้นทางใต้ <code>/api</code> ผ่านตัวจำกัดความถี่กลางก่อนเสมอ</p>
 
 \`\`\`diagram
 si-api-route-guards
 \`\`\`
 
-| กลุ่ม | เส้นทาง | ตัวกั้นที่จุดต่อ |
-| --- | --- | --- |
-| นอกเลขรุ่น | \`/api/health\` \`/api/public\` | ไม่ต้องล็อกอิน \`/api/public\` จำกัดความถี่ต่อ IP และทุกอย่างในนั้นเปิดให้ทุกคนอ่านได้โดยตั้งใจ |
-| ไม่มีตัวตรวจตัวตน | \`/auth\` \`/request-trial\` | ไม่มี \`authMiddleware\` |
-| ต้องล็อกอิน | \`/users\` \`/mfa\` \`/cves\` \`/attributes\` \`/events\` \`/thai-threat-news\` \`/cyberlen\` \`/commons\` \`/ai-insight\` \`/org-insight\` | \`authMiddleware\` |
-| ล็อกอินและมีบทบาท | \`/org-admin\` · \`/team-admin\` · \`/system-admin\` · \`/sale\` · \`/executive\` · \`/threat-news\` | \`ORG_ADMIN\` · \`TEAM_ADMIN\` · \`SYSTEM_ADMIN\` · \`SALE\` · \`ORG_ADMIN\` หรือ \`SYSTEM_ADMIN\` · \`SYSTEM_ADMIN\` \`ORG_ADMIN\` หรือ \`TEAM_ADMIN\` |
-| เครื่องเรียกเครื่อง | \`/external\` \`/internal/cron\` | ไม่มีที่จุดต่อ ตัวกั้นติดทีละ route ข้างในไฟล์ งานตามเวลาทั้ง 7 route ใช้ \`cronAuthMiddleware\` |
+<div class="rp-card rp-scroll"><table>
+<thead><tr><th>กลุ่ม</th><th>เส้นทาง</th><th>ตัวกั้นที่จุดต่อ</th></tr></thead>
+<tbody>
+<tr><td>นอกเลขรุ่น</td><td><code>/api/health</code> <code>/api/public</code></td><td>ไม่ต้องล็อกอิน <code>/api/public</code> จำกัดความถี่ต่อ IP และทุกอย่างในนั้นเปิดให้ทุกคนอ่านได้โดยตั้งใจ</td></tr>
+<tr><td>ไม่มีตัวตรวจตัวตน</td><td><code>/auth</code> <code>/request-trial</code></td><td>ไม่มี <code>authMiddleware</code></td></tr>
+<tr><td>ต้องล็อกอิน</td><td><code>/users</code> <code>/mfa</code> <code>/cves</code> <code>/attributes</code> <code>/events</code> <code>/thai-threat-news</code> <code>/cyberlen</code> <code>/commons</code> <code>/ai-insight</code> <code>/org-insight</code></td><td><code>authMiddleware</code></td></tr>
+<tr><td>ล็อกอินและมีบทบาท</td><td><code>/org-admin</code> · <code>/team-admin</code> · <code>/system-admin</code> · <code>/sale</code> · <code>/executive</code> · <code>/threat-news</code></td><td><code>ORG_ADMIN</code> · <code>TEAM_ADMIN</code> · <code>SYSTEM_ADMIN</code> · <code>SALE</code> · <code>ORG_ADMIN</code> หรือ <code>SYSTEM_ADMIN</code> · <code>SYSTEM_ADMIN</code> <code>ORG_ADMIN</code> หรือ <code>TEAM_ADMIN</code></td></tr>
+<tr><td>เครื่องเรียกเครื่อง</td><td><code>/external</code> <code>/internal/cron</code></td><td>ไม่มีที่จุดต่อ ตัวกั้นติดทีละ route ข้างในไฟล์ งานตามเวลาทั้ง 7 route ใช้ <code>cronAuthMiddleware</code></td></tr>
+</tbody></table></div>
+<p class="rp-note">เส้นทางที่ไม่ขึ้นต้นด้วย <code>/api</code> อยู่ใต้ <code>/api/v1</code> ทั้งหมด บทบาทอ้างผ่านค่าคงที่ <code>USER_ROLES</code> ห้ามพิมพ์ชื่อบทบาทเป็นข้อความตรง ๆ</p>
+<div class="rp-head"><span class="rp-num">6</span><h2 id="security">กฎความปลอดภัย</h2><span class="rp-tag rp-doc">ตามเอกสาร ยังไม่ได้ตรวจกับ code ทุกข้อ</span></div>
+<div class="rp-card"><ul class="rp-flat">
+<li>ข้อมูลที่มาจากภายนอกทุกตัวถือว่าอันตราย ต้องตรวจด้วย Zod ก่อนใช้ ส่วนใหญ่ตรวจที่ Controller แต่ตัวกั้นบางตัวและ Service บางจุดก็ตรวจด้วย</li>
+<li>ตรวจสิทธิ์สองชั้น: บทบาทตรวจที่จุดต่อเส้นทาง ส่วนความเป็นเจ้าของข้อมูลตรวจใน UseCase เพื่อกันการเปลี่ยนเลข id ใน URL ไปดูของคนอื่น</li>
+<li>ผู้ใช้เข้าถึงและแก้ได้เฉพาะข้อมูลของตัวเอง เว้นแต่มีบทบาทผู้ดูแลที่ให้สิทธิ์กว้างกว่า</li>
+<li>ค่าของผู้เรียกที่มากับ request เชื่อไม่ได้ UseCase ต้องดึงค่าจริงจากฐานข้อมูลใหม่</li>
+<li>ห้ามฝังรหัสลับใน code แม่แบบคือไฟล์ <code>1pw.&lt;environment&gt;.env</code> แล้วเติมค่าจาก 1Password ด้วย <code>bun run env:dev</code></li>
+<li>ห้ามบันทึกรหัสผ่าน token กุญแจ API หรือข้อมูลที่ระบุตัวบุคคลลง log</li>
+<li>ข้อความ error ที่ส่งกลับต้องกลาง ๆ ไม่เผยรายละเอียดภายในระบบ</li>
+<li>ข้อมูลอ่อนไหวต้องเข้ารหัสทั้งตอนส่งและตอนเก็บ</li>
+<li>ไฟล์อัปโหลด: ตรวจชนิดและขนาด สแกนมัลแวร์ เก็บในที่ไม่เปิดสาธารณะ และส่งกลับผ่านเส้นทางที่ตรวจสิทธิ์</li>
+</ul></div>
+<div class="rp-head"><span class="rp-num">7</span><h2 id="runtime">error ความเร็ว และงานเบื้องหลัง</h2><span class="rp-tag rp-ok">ตรวจกับ code แล้ว</span></div>
+<div class="rp-two">
+<div class="rp-card rp-panel"><h3>error</h3><ul class="rp-list">
+<li>UseCase และ Service โยน error ที่มีชนิดชัดเจน ตัวกลางตัวเดียวแปลงเป็น status code และ JSON</li>
+<li>ชนิดที่มี: <code>NotFoundError</code> <code>ValidationError</code> <code>ActorPasswordError</code> <code>AuthenticationError</code> <code>AuthorizationError</code> <code>ConflictError</code> <code>RateLimitError</code> <code>ConfigurationError</code> <code>UpstreamError</code> <code>BadGatewayError</code></li></ul></div>
+<div class="rp-card rp-panel"><h3>ความเร็ว</h3><ul class="rp-list">
+<li>foreign key ทุกตัวต้องมี index</li>
+<li>คอลัมน์ที่ใช้ใน <code>WHERE</code> <code>JOIN</code> หรือ <code>ORDER BY</code> บ่อยต้องมี index ด้วย คนเขียน feature เป็นคนเพิ่ม</li></ul></div>
+<div class="rp-card rp-panel"><h3>งานเบื้องหลัง</h3><ul class="rp-list">
+<li>ระบบนี้ไม่มีคิวงาน</li>
+<li>งานตามเวลา: Google Cloud Scheduler ยิง <code>POST /api/v1/internal/cron/*</code> จุดเริ่มงานอยู่ใน <code>src/cron/</code></li>
+<li>งานตามเวลาต้องรันซ้ำได้โดยผลไม่เปลี่ยน เพราะตัวตั้งเวลาอาจยิงซ้ำ</li>
+<li>อีเมลส่งในรอบ request เดียวกัน UseCase รอ <code>EmailService</code> หลังเขียนฐานข้อมูลสำเร็จ</li></ul></div>
+</div>
+<div class="rp-head"><span class="rp-num">8</span><h2 id="commands">คำสั่งที่ใช้บ่อย</h2><span class="rp-tag rp-ok">ตรวจกับ code แล้ว</span></div>
 
-เส้นทางที่ไม่ขึ้นต้นด้วย \`/api\` อยู่ใต้ \`/api/v1\` ทั้งหมด บทบาทอ้างผ่านค่าคงที่ \`USER_ROLES\` ห้ามพิมพ์ชื่อบทบาทเป็นข้อความตรง ๆ
-
-## 6 กฎความปลอดภัย ตามเอกสาร ยังไม่ได้ตรวจกับ code ทุกข้อ
-
-- ข้อมูลที่มาจากภายนอกทุกตัวถือว่าอันตราย ต้องตรวจด้วย Zod ก่อนใช้ ส่วนใหญ่ตรวจที่ Controller แต่ตัวกั้นบางตัวและ Service บางจุดก็ตรวจด้วย
-- ตรวจสิทธิ์สองชั้น: บทบาทตรวจที่จุดต่อเส้นทาง ส่วนความเป็นเจ้าของข้อมูลตรวจใน UseCase เพื่อกันการเปลี่ยนเลข id ใน URL ไปดูของคนอื่น
-- ผู้ใช้เข้าถึงและแก้ได้เฉพาะข้อมูลของตัวเอง เว้นแต่มีบทบาทผู้ดูแลที่ให้สิทธิ์กว้างกว่า
-- ค่าของผู้เรียกที่มากับ request เชื่อไม่ได้ UseCase ต้องดึงค่าจริงจากฐานข้อมูลใหม่
-- ห้ามฝังรหัสลับใน code แม่แบบคือไฟล์ \`1pw.<environment>.env\` แล้วเติมค่าจาก 1Password ด้วย \`bun run env:dev\`
-- ห้ามบันทึกรหัสผ่าน token กุญแจ API หรือข้อมูลที่ระบุตัวบุคคลลง log
-- ข้อความ error ที่ส่งกลับต้องกลาง ๆ ไม่เผยรายละเอียดภายในระบบ
-- ข้อมูลอ่อนไหวต้องเข้ารหัสทั้งตอนส่งและตอนเก็บ
-- ไฟล์อัปโหลด: ตรวจชนิดและขนาด สแกนมัลแวร์ เก็บในที่ไม่เปิดสาธารณะ และส่งกลับผ่านเส้นทางที่ตรวจสิทธิ์
-
-## 7 error ความเร็ว และงานเบื้องหลัง ตรวจกับ code แล้ว
-
-### error
-
-- UseCase และ Service โยน error ที่มีชนิดชัดเจน ตัวกลางตัวเดียวแปลงเป็น status code และ JSON
-- ชนิดที่มี: \`NotFoundError\` \`ValidationError\` \`ActorPasswordError\` \`AuthenticationError\` \`AuthorizationError\` \`ConflictError\` \`RateLimitError\` \`ConfigurationError\` \`UpstreamError\` \`BadGatewayError\`
-
-### ความเร็ว
-
-- foreign key ทุกตัวต้องมี index
-- คอลัมน์ที่ใช้ใน \`WHERE\` \`JOIN\` หรือ \`ORDER BY\` บ่อยต้องมี index ด้วย คนเขียน feature เป็นคนเพิ่ม
-
-### งานเบื้องหลัง
-
-- ระบบนี้ไม่มีคิวงาน
-- งานตามเวลา: Google Cloud Scheduler ยิง \`POST /api/v1/internal/cron/*\` จุดเริ่มงานอยู่ใน \`src/cron/\`
-- งานตามเวลาต้องรันซ้ำได้โดยผลไม่เปลี่ยน เพราะตัวตั้งเวลาอาจยิงซ้ำ
-- อีเมลส่งในรอบ request เดียวกัน UseCase รอ \`EmailService\` หลังเขียนฐานข้อมูลสำเร็จ
-
-## 8 คำสั่งที่ใช้บ่อย ตรวจกับ code แล้ว
-
-\`\`\`text
+\`\`\`bash
 # ติดตั้งและตั้งค่า
 bun install
 bun run env:dev                  # เติมค่าลับจาก 1Password ลง .env
@@ -3507,242 +3489,218 @@ bun run lint:fix
 bun run typecheck
 \`\`\`
 
-ระวัง: \`bun test\` ที่ไม่มีคำว่า \`run\` จะเปิดตัวทดสอบของ Bun เอง ไม่ใช่ Jest ต้องใช้ \`bun run test\` ส่วน Node.js รุ่น 18 ขึ้นไปยังต้องลงไว้ในเครื่อง เพราะเครื่องมือตรวจ commit เรียกผ่าน \`npx\`
-
-## 9 ก่อนรวม code 3 ด่าน: ตามเอกสาร ตัวตรวจตอน commit: ตรวจกับ code แล้ว
+<p class="rp-note">ระวัง: <code>bun test</code> ที่ไม่มีคำว่า <code>run</code> จะเปิดตัวทดสอบของ Bun เอง ไม่ใช่ Jest ต้องใช้ <code>bun run test</code> ส่วน Node.js รุ่น 18 ขึ้นไปยังต้องลงไว้ในเครื่อง เพราะเครื่องมือตรวจ commit เรียกผ่าน <code>npx</code></p>
+<div class="rp-head"><span class="rp-num">9</span><h2 id="review">ก่อนรวม code</h2><span class="rp-tag rp-doc">3 ด่าน: ตามเอกสาร</span><span class="rp-tag rp-ok">ตัวตรวจตอน commit: ตรวจกับ code แล้ว</span></div>
 
 \`\`\`diagram
 si-api-review-gates
 \`\`\`
 
-### 3 ด่าน
-
-- เครื่องตรวจอัตโนมัติ: ESLint SonarQube และตัวสแกนช่องโหว่
-- เจ้าของงานตรวจงานตัวเองเทียบกับกฎชุดนี้
-- คนอื่นอย่างน้อย 1 คนอนุมัติ
-
-### ตัวตรวจตอน commit
-
-- ก่อน commit: ESLint และ Prettier กับไฟล์ \`.ts\` ที่เตรียมส่ง Prettier กับ \`.json\` และ \`.md\` แล้วตามด้วย \`bun typecheck\` และสแกนรหัสลับ
-- ข้อความ commit ต้องเป็นรูปแบบ \`<type>(<scope>): <subject>\`
-
-## ! ยังไม่ได้ตรวจ และเรื่องที่ค้าง
-
-- หน้านี้สรุปจาก \`docs/team/standards/code-base-api.md\` ฉบับที่แก้เมื่อ 2026-12-11 ซึ่งยังไม่ได้ commit
-- กฎเรื่องเข้ารหัสข้อมูล สแกนมัลแวร์ของไฟล์อัปโหลด และตัวสแกนช่องโหว่ เป็นคำของเอกสาร ยังไม่ได้ดูว่า code ทำครบ
-- เอกสารบอกว่าชุด integration ทดสอบกับฐานข้อมูลจริง ยังไม่ได้เทียบกับการตั้งค่าของชุดทดสอบ
-- ตัวกั้นของ \`/external\` และของเส้นทาง \`/users\` ชุดที่ไม่ผ่าน \`authMiddleware\` อยู่ในไฟล์ route ซึ่งยังไม่ได้เปิดดู
-- ข้อ "อีเมลส่งหลังเขียนฐานข้อมูล" เปิดดู UseCase เดียวจาก 27 จุดที่เรียก \`EmailService\`
-- เอกสารข้างเคียง 2 ไฟล์ยังไม่ตรงกับ code: \`docs/team/server-side/project-structure.md\` และ \`docs/team/standards/README.md\`
-- package \`cron\` ยังอยู่ในรายการ dependency แต่ไม่มีไฟล์ใด import
-- เลขเอกสารบันทึกการตัดสินใจซ้ำกัน 2 คู่ใน \`docs/adr/\`: \`0040\` และ \`0041\`
-
-อ่านจบแล้ว เก่งมาก!  
-ที่มา: \`docs/team/standards/code-base-api.md\` เทียบกับ code ใน \`src/\` \`package.json\` และ \`Dockerfile\` · จำนวนไฟล์นับเมื่อ 2026-12-11
-
-สู้ ๆ นะ!`,
-        contentTh: `✿ SecInsight API · Backend ✿
-
-# โครงสร้างและกฎของ SecInsight API
-
-code แบ่งเป็นชั้น เรียกลงล่างได้ทางเดียว ข้อมูลจากภายนอกตรวจด้วย Zod (ส่วนใหญ่ที่ Controller) งานธุรกิจอยู่ใน UseCase และมีแค่ Repository ที่แตะฐานข้อมูล
-
-Bun TypeScript Express 5 Sequelize 6 MySQL 2 ฐาน Zod 4 ตรวจล่าสุด 2026-12-11
-
-7 ขั้นของ request แผนผังต้นไม้ ชนิดข้อมูล โฟลเดอร์ ตั้งชื่อ เส้นทางและสิทธิ์ ความปลอดภัย error และงานเบื้องหลัง คำสั่ง ก่อนรวม code ยังไม่ได้ตรวจ
-
-## 1 7 ขั้นของ request หนึ่งครั้ง หน้าที่: ตามเอกสาร จำนวนไฟล์: นับจาก code
-
-request ไหลจากบนลงล่าง แต่ละชั้นคุยได้แค่กับชั้นที่ติดกัน ชั้นล่างไม่เรียกย้อนขึ้นบน
+<div class="rp-two">
+<div class="rp-card rp-panel"><h3>3 ด่าน</h3><ul class="rp-list">
+<li>เครื่องตรวจอัตโนมัติ: ESLint SonarQube และตัวสแกนช่องโหว่</li>
+<li>เจ้าของงานตรวจงานตัวเองเทียบกับกฎชุดนี้</li>
+<li>คนอื่นอย่างน้อย 1 คนอนุมัติ</li></ul></div>
+<div class="rp-card rp-panel"><h3>ตัวตรวจตอน commit</h3><ul class="rp-list">
+<li>ก่อน commit: ESLint และ Prettier กับไฟล์ <code>.ts</code> ที่เตรียมส่ง Prettier กับ <code>.json</code> และ <code>.md</code> แล้วตามด้วย <code>bun typecheck</code> และสแกนรหัสลับ</li>
+<li>ข้อความ commit ต้องเป็นรูปแบบ <code>&lt;type&gt;(&lt;scope&gt;): &lt;subject&gt;</code></li></ul></div>
+</div>
+<div class="rp-head"><span class="rp-num">!</span><h2 id="gaps">ยังไม่ได้ตรวจ และเรื่องที่ค้าง</h2></div>
+<div class="rp-card rp-todo"><ul class="rp-flat">
+<li>หน้านี้สรุปจาก <code>docs/team/standards/code-base-api.md</code> ฉบับที่แก้เมื่อ 2026-12-11 ซึ่งยังไม่ได้ commit</li>
+<li>กฎเรื่องเข้ารหัสข้อมูล สแกนมัลแวร์ของไฟล์อัปโหลด และตัวสแกนช่องโหว่ เป็นคำของเอกสาร ยังไม่ได้ดูว่า code ทำครบ</li>
+<li>เอกสารบอกว่าชุด integration ทดสอบกับฐานข้อมูลจริง ยังไม่ได้เทียบกับการตั้งค่าของชุดทดสอบ</li>
+<li>ตัวกั้นของ <code>/external</code> และของเส้นทาง <code>/users</code> ชุดที่ไม่ผ่าน <code>authMiddleware</code> อยู่ในไฟล์ route ซึ่งยังไม่ได้เปิดดู</li>
+<li>ข้อ "อีเมลส่งหลังเขียนฐานข้อมูล" เปิดดู UseCase เดียวจาก 27 จุดที่เรียก <code>EmailService</code></li>
+<li>เอกสารข้างเคียง 2 ไฟล์ยังไม่ตรงกับ code: <code>docs/team/server-side/project-structure.md</code> และ <code>docs/team/standards/README.md</code></li>
+<li>package <code>cron</code> ยังอยู่ในรายการ dependency แต่ไม่มีไฟล์ใด import</li>
+<li>เลขเอกสารบันทึกการตัดสินใจซ้ำกัน 2 คู่ใน <code>docs/adr/</code>: <code>0040</code> และ <code>0041</code></li>
+</ul></div>
+<p class="rp-foot">อ่านจบแล้ว เก่งมาก!<br>ที่มา: <code>docs/team/standards/code-base-api.md</code> เทียบกับ code ใน <code>src/</code> <code>package.json</code> และ <code>Dockerfile</code> · จำนวนไฟล์นับเมื่อ 2026-12-11</p>`,
+        contentTh: `<span class="rp-badge">✿ SecInsight API · Backend ✿</span>
+<p class="rp-title">โครงสร้างและกฎของ SecInsight API</p>
+<p class="rp-lead">code แบ่งเป็นชั้น เรียกลงล่างได้ทางเดียว ข้อมูลจากภายนอกตรวจด้วย Zod (ส่วนใหญ่ที่ Controller) งานธุรกิจอยู่ใน UseCase และมีแค่ Repository ที่แตะฐานข้อมูล</p>
+<div class="rp-chips">
+<span class="rp-chip">Bun</span><span class="rp-chip">TypeScript</span><span class="rp-chip">Express 5</span><span class="rp-chip">Sequelize 6</span><span class="rp-chip">MySQL 2 ฐาน</span><span class="rp-chip">Zod 4</span><span class="rp-chip">ตรวจล่าสุด 2026-12-11</span>
+</div>
+<nav class="rp-jump" aria-label="ไปที่หัวข้อ">
+<a href="#layers">7 ขั้นของ request</a><a href="#diagram">แผนผังต้นไม้</a><a href="#types">ชนิดข้อมูล</a><a href="#folders">โฟลเดอร์</a><a href="#naming">ตั้งชื่อ</a><a href="#routes">เส้นทางและสิทธิ์</a><a href="#security">ความปลอดภัย</a><a href="#runtime">error และงานเบื้องหลัง</a><a href="#commands">คำสั่ง</a><a href="#review">ก่อนรวม code</a><a href="#gaps">ยังไม่ได้ตรวจ</a>
+</nav>
+<div class="rp-head"><span class="rp-num">1</span><h2 id="layers">7 ขั้นของ request หนึ่งครั้ง</h2><span class="rp-tag rp-doc">หน้าที่: ตามเอกสาร</span><span class="rp-tag rp-ok">จำนวนไฟล์: นับจาก code</span></div>
+<p>request ไหลจากบนลงล่าง แต่ละชั้นคุยได้แค่กับชั้นที่ติดกัน ชั้นล่างไม่เรียกย้อนขึ้นบน</p>
 
 \`\`\`diagram
 si-api-request-flow
 \`\`\`
 
-- 1
-  ### Routes
-  22 ไฟล์ \`src/routes/\`
-  ทำ กำหนด URL กับ HTTP method แล้วผูกเข้ากับ method ของ Controller ติดตัวกั้นสิทธิ์ที่จุดต่อเส้นทาง
-- 2
-  ### Controller
-  22 ไฟล์ \`src/controllers/\`
-  ทำ แกะค่าจาก \`req.body\` \`req.query\` \`req.params\` ทีละ field ตรวจข้อมูลที่มาจากภายนอกด้วย Zod แล้วส่ง \`payload.data\` ให้ UseCase
-  ห้าม มี business logic เรียก Repository หรือสร้าง error response เอง ให้ใช้ \`try/catch\` แล้วส่งต่อด้วย \`next(error)\`
-- 3
-  ### UseCase
-  155 ไฟล์ \`src/usecases/\`
-  ทำ งานธุรกิจ 1 อย่างต่อ 1 ไฟล์ ตัดข้อมูลของผู้เรียก เช่น \`actorId\` ออกก่อนส่งต่อ เรียก Service และตรวจว่าผู้เรียกมีสิทธิ์กับข้อมูลชิ้นนั้น
-  ห้าม แตะฐานข้อมูลโดยตรง หรือรู้เรื่อง HTTP
-- 4
-  ### Service
-  43 ไฟล์ \`src/services/\`
-  ทำ ฟังก์ชันที่ใช้ซ้ำได้ของแต่ละเรื่อง รับ \`T*Payload\` ของตัวเอง ไม่รับชนิดข้อมูลของ HTTP
-  ห้าม ประสานงานหลายขั้นที่ซับซ้อน งานนั้นเป็นของ UseCase
-- 5
-  ### Repository
-  41 ไฟล์ \`src/repositories/\`
-  ทำ อ่านและเขียนฐานข้อมูลทั้งหมด เป็นชั้นเดียวที่ใช้ Sequelize บันทึกคำสั่งที่ยิงด้วย \`Logger.debug\`
-  ห้าม มี business logic
-- 6
-  ### Model
-  44 ไฟล์ \`src/models/\`
-  ทำ นิยามตาราง คอลัมน์ และความสัมพันธ์ระหว่างตาราง
-  ห้าม มี business logic
-- 7
-  ### Database
-  MySQL 2 ฐาน
-  มี \`secinsight\` เก็บข้อมูลของแอป และ \`misp\` เก็บข้อมูลจาก MISP ซึ่งส่วนใหญ่อ่านอย่างเดียว
-
-## ◎ แผนผังต้นไม้ของ 7 ชั้น หน้าที่: ตามเอกสาร Zod และจำนวนไฟล์: นับจาก code
-
-กดที่ชื่อชั้นเพื่อพับหรือกางกิ่งของชั้นนั้น แต่ละชั้นมี 4 ใบ: ทำ ห้าม ส่งต่อ และ Zod
-
-กางทั้งหมด พับทั้งหมด
-
-- request หนึ่งครั้ง · ไหลลง ↓ ผลย้อนกลับขึ้น ↑
-  - 1 Routes \`src/routes/\` 22 ไฟล์ ▶
-    - ทำ กำหนด URL กับ HTTP method แล้วผูกเข้ากับ method ของ Controller ติดตัวกั้นสิทธิ์ที่จุดต่อเส้นทาง
-    - ห้าม มี business logic
-    - ส่งต่อ HTTP request ให้ Controller
-    - Zod ตัวกั้น (middleware) บางตัวอ่าน \`req.body\` เองแล้วตรวจด้วย Zod เช่น \`forgotPasswordEmailRateLimit\`
-  - 2 Controller \`src/controllers/\` 22 ไฟล์ ▶
-    - ทำ แกะค่าจาก \`req.body\` \`req.query\` \`req.params\` ทีละ field แล้วส่ง \`payload.data\` ให้ UseCase
-    - ห้าม มี business logic · เรียก Repository · สร้าง error response เอง (ใช้ \`try/catch\` แล้ว \`next(error)\`)
-    - ส่งต่อ \`T*Request\` ที่ผ่านการตรวจแล้ว
-    - Zod ตรวจข้อมูลที่มาจากภายนอก (\`parse\`/\`safeParse\` 146 จุด) ได้ \`T*Request\` ออกมา
-  - 3 UseCase \`src/usecases/\` 155 ไฟล์ ▶
-    - ทำ งานธุรกิจ 1 อย่างต่อ 1 ไฟล์ · ตัดข้อมูลผู้เรียก (\`actorId\`) ออกก่อนส่งต่อ · เรียก Service · ตรวจสิทธิ์กับข้อมูลชิ้นนั้น
-    - ห้าม แตะฐานข้อมูลโดยตรง · รู้เรื่อง HTTP
-    - ส่งต่อ \`T*Payload\` ของ Service
-    - Zod ไม่ตรวจซ้ำ ข้อมูลที่รับมาเป็น \`T*Request\` ที่ตรวจแล้ว
-  - 4 Service \`src/services/\` 43 ไฟล์ ▶
-    - ทำ ฟังก์ชันที่ใช้ซ้ำได้ของแต่ละเรื่อง รับ \`T*Payload\` ของตัวเอง แล้วเรียก Repository
-    - ห้าม ประสานงานหลายขั้นที่ซับซ้อน (งานของ UseCase) · รับชนิดข้อมูลของ HTTP
-    - ส่งต่อ \`T*Payload\` ของ Repository
-    - Zod ปกติไม่ตรวจ แต่ 2 จุดตรวจค่าก่อนใช้: \`CveService\` (ค่า \`days\`) และ \`CveTrendDailyService\` (ค่า window ของแต่ละแถว)
-  - 5 Repository \`src/repositories/\` 41 ไฟล์ ▶
-    - ทำ อ่านและเขียนฐานข้อมูลทั้งหมด เป็นชั้นเดียวที่ใช้ Sequelize · บันทึกคำสั่งที่ยิงด้วย \`Logger.debug\`
-    - ห้าม มี business logic
-    - ส่งต่อ query ผ่าน Model
-    - Zod ไม่ตรวจ ใช้ \`T*Payload\` ที่เป็น \`type\` ธรรมดา
-  - 6 Model \`src/models/\` 44 ไฟล์ ▶
-    - ทำ นิยามตาราง คอลัมน์ และความสัมพันธ์ระหว่างตาราง ชื่อไฟล์เป็นชื่อ entity เช่น \`Event.ts\`
-    - ห้าม มี business logic
-    - Zod นิยามรูปร่างข้อมูลของโมเดลใน \`src/schema/models/\` (42 ไฟล์)
-  - 7 Database \`MySQL 2 ฐาน\` secinsight · misp ▶
-    - มี \`secinsight\` เก็บข้อมูลของแอป · \`misp\` เก็บข้อมูลจาก MISP ส่วนใหญ่อ่านอย่างเดียว
-    - เข้าถึง ผ่าน Repository ทาง Model เท่านั้น
-
-## 2 ชนิดข้อมูลเปลี่ยนทุกครั้งที่ข้ามชั้น ตรวจกับ code แล้ว
-
-แต่ละรอยต่อมีชนิดข้อมูลของตัวเอง ห้ามใช้ร่วมกัน เพราะรูปร่างที่เหมือนกันวันนี้จะต่างกันในวันหน้า Zod ใช้ตรวจข้อมูลที่มาจากภายนอก ส่วนข้อมูลที่ส่งกันเองภายในใช้ \`type\` ธรรมดาและไม่ตรวจซ้ำ
-
-| รอยต่อ | ชนิด | สร้างด้วย | อยู่ที่ |
-| --- | --- | --- | --- |
-| Controller → UseCase | \`T*Request\` | Zod จาก \`S*Request\` | \`src/schema/requests/<domain>/\` |
-| UseCase → Service | \`T*Payload\` | \`type\` ธรรมดา ไม่ใช้ Zod | \`src/schema/payloads/services/\` |
-| Service → Repository | \`T*Payload\` | \`type\` ธรรมดา ไม่ใช้ Zod | \`src/schema/payloads/repositories/\` |
-| ผลลัพธ์ที่ส่งกลับ | \`I*Response\` | \`interface\` | \`src/interfaces/<domain>/\` |
-
-ไฟล์ payload ยังขึ้นต้นด้วย \`S\` เช่น \`SEventServicePayload.ts\` แต่ข้างในมีแค่ \`T*\` ไฟล์ payload 83 ไฟล์ไม่มีไฟล์ใด import Zod
-
-## 3 แผนที่โฟลเดอร์ใน \`src/\` ตรวจกับ code แล้ว
-
-\`routes/\` \`health\` \`public\` และ \`v1/\` ที่รวมเส้นทางมีเลขรุ่นทั้งหมด
-
-\`schema/\` ชนิดข้อมูลขาเข้า \`requests/\` และของแต่ละชั้น \`payloads/\`
-
-\`interfaces/\` รูปร่างของผลลัพธ์ที่ส่งกลับ แยกตามเรื่อง
-
-\`middleware/\` ตัวกั้น 7 ไฟล์: ตรวจตัวตนและบทบาท หัวข้อ cache งานตามเวลา จำกัดความถี่ reCAPTCHA log และตัวจัดการ error
-
-\`cron/\` จุดเริ่มของงานตามเวลา 7 งาน
-
-\`helper/<domain>/\` ฟังก์ชันธุรกิจล้วน ไม่อ่านไม่เขียนอะไร เรียกได้จาก Service เท่านั้น
-
-\`utils/\` เครื่องมือกลางที่ไม่ผูกกับธุรกิจ และ \`constants.ts\`
-
-\`config/\` จุดเดียวที่อ่านค่าตั้งจากสภาพแวดล้อม ห้ามใช้ \`process.env\` ใน Service UseCase หรือ middleware
-
-\`infrastructure/\` การเชื่อมต่อออกนอก เช่นฐานข้อมูล และการเปิด server
-
-\`errors/\` ชนิด error ทั้งหมด สืบจาก \`AppError\`
-
-\`abstracts/\` คลาสแม่ของ Controller UseCase และ Service
-
-\`sequelize/\` ไฟล์ปรับโครงสร้างฐานข้อมูลและข้อมูลตั้งต้น แยกตามฐาน
-
-## 4 กฎตั้งชื่อ ตรวจกับ code แล้ว
-
-| สิ่งที่ตั้งชื่อ | รูปแบบ | ตัวอย่างจริง |
-| --- | --- | --- |
-| ไฟล์ Controller | \`<Entity>Controller.ts\` | \`AiInsightController.ts\` |
-| ไฟล์ UseCase | \`<Action><Entity>UseCase.ts\` | \`ForgotPasswordUseCase.ts\` |
-| ไฟล์ Service | \`<Entity>Service.ts\` | \`EventService.ts\` |
-| ไฟล์ Repository | \`<Entity>Repository.ts\` | \`EventRepository.ts\` |
-| ไฟล์ Model | ชื่อ entity อย่างเดียว ไม่มีคำต่อท้าย | \`Event.ts\` \`KevProfile.ts\` |
-| ไฟล์ route | \`<domain>.routes.ts\` | \`auth.routes.ts\` |
-| ไฟล์ helper | camelCase | \`buildNewsCorpus.ts\` |
-| ไฟล์อื่น | PascalCase ยกเว้น \`index.ts\` | \`Pagination.ts\` |
-| โฟลเดอร์ | kebab-case ยกเว้นใน \`src/helper/\` ที่เป็น camelCase | \`organization-admin\` \`newsCorpus\` |
-| ตารางฐานข้อมูล | snake\\_case | \`users\` \`kev_profiles\` |
-| URL | kebab-case | \`/api/v1/thai-threat-news\` |
-| ตัวแปรและฟังก์ชัน | camelCase | \`findByEmail\` |
-| คลาส | PascalCase | \`EmailService\` |
-| method ของ Controller | camelCase ไม่ต่อท้ายด้วย \`Controller\` | \`runCveSync\` |
-
-## 5 เส้นทางและตัวกั้นสิทธิ์ ตรวจกับ code แล้ว
-
-ตัวกั้นสำหรับคนที่ล็อกอินติดที่จุดต่อเส้นทางใน \`src/routes/v1/index.ts\` ไม่ติดทีละ route ทุกเส้นทางใต้ \`/api\` ผ่านตัวจำกัดความถี่กลางก่อนเสมอ
+<ol class="rp-ladder">
+<li class="rp-rung"><div class="rp-dot">1</div><div class="rp-card"><div class="rp-rt"><h3>Routes</h3><span class="rp-chip">22 ไฟล์</span><code>src/routes/</code></div>
+<div class="rp-row"><span class="rp-lab rp-do">ทำ</span><span>กำหนด URL กับ HTTP method แล้วผูกเข้ากับ method ของ Controller ติดตัวกั้นสิทธิ์ที่จุดต่อเส้นทาง</span></div></div></li>
+<li class="rp-rung"><div class="rp-dot">2</div><div class="rp-card"><div class="rp-rt"><h3>Controller</h3><span class="rp-chip">22 ไฟล์</span><code>src/controllers/</code></div>
+<div class="rp-row"><span class="rp-lab rp-do">ทำ</span><span>แกะค่าจาก <code>req.body</code> <code>req.query</code> <code>req.params</code> ทีละ field ตรวจข้อมูลที่มาจากภายนอกด้วย Zod แล้วส่ง <code>payload.data</code> ให้ UseCase</span></div>
+<div class="rp-row"><span class="rp-lab rp-dont">ห้าม</span><span>มี business logic เรียก Repository หรือสร้าง error response เอง ให้ใช้ <code>try/catch</code> แล้วส่งต่อด้วย <code>next(error)</code></span></div></div></li>
+<li class="rp-rung"><div class="rp-dot">3</div><div class="rp-card"><div class="rp-rt"><h3>UseCase</h3><span class="rp-chip">155 ไฟล์</span><code>src/usecases/</code></div>
+<div class="rp-row"><span class="rp-lab rp-do">ทำ</span><span>งานธุรกิจ 1 อย่างต่อ 1 ไฟล์ ตัดข้อมูลของผู้เรียก เช่น <code>actorId</code> ออกก่อนส่งต่อ เรียก Service และตรวจว่าผู้เรียกมีสิทธิ์กับข้อมูลชิ้นนั้น</span></div>
+<div class="rp-row"><span class="rp-lab rp-dont">ห้าม</span><span>แตะฐานข้อมูลโดยตรง หรือรู้เรื่อง HTTP</span></div></div></li>
+<li class="rp-rung"><div class="rp-dot">4</div><div class="rp-card"><div class="rp-rt"><h3>Service</h3><span class="rp-chip">43 ไฟล์</span><code>src/services/</code></div>
+<div class="rp-row"><span class="rp-lab rp-do">ทำ</span><span>ฟังก์ชันที่ใช้ซ้ำได้ของแต่ละเรื่อง รับ <code>T*Payload</code> ของตัวเอง ไม่รับชนิดข้อมูลของ HTTP</span></div>
+<div class="rp-row"><span class="rp-lab rp-dont">ห้าม</span><span>ประสานงานหลายขั้นที่ซับซ้อน งานนั้นเป็นของ UseCase</span></div></div></li>
+<li class="rp-rung"><div class="rp-dot">5</div><div class="rp-card"><div class="rp-rt"><h3>Repository</h3><span class="rp-chip">41 ไฟล์</span><code>src/repositories/</code></div>
+<div class="rp-row"><span class="rp-lab rp-do">ทำ</span><span>อ่านและเขียนฐานข้อมูลทั้งหมด เป็นชั้นเดียวที่ใช้ Sequelize บันทึกคำสั่งที่ยิงด้วย <code>Logger.debug</code></span></div>
+<div class="rp-row"><span class="rp-lab rp-dont">ห้าม</span><span>มี business logic</span></div></div></li>
+<li class="rp-rung"><div class="rp-dot">6</div><div class="rp-card"><div class="rp-rt"><h3>Model</h3><span class="rp-chip">44 ไฟล์</span><code>src/models/</code></div>
+<div class="rp-row"><span class="rp-lab rp-do">ทำ</span><span>นิยามตาราง คอลัมน์ และความสัมพันธ์ระหว่างตาราง</span></div>
+<div class="rp-row"><span class="rp-lab rp-dont">ห้าม</span><span>มี business logic</span></div></div></li>
+<li class="rp-rung"><div class="rp-dot">7</div><div class="rp-card"><div class="rp-rt"><h3>Database</h3><span class="rp-chip">MySQL 2 ฐาน</span></div>
+<div class="rp-row"><span class="rp-lab rp-do">มี</span><span><code>secinsight</code> เก็บข้อมูลของแอป และ <code>misp</code> เก็บข้อมูลจาก MISP ซึ่งส่วนใหญ่อ่านอย่างเดียว</span></div></div></li>
+</ol>
+<div class="rp-head"><span class="rp-num">◎</span><h2 id="diagram">แผนผังต้นไม้ของ 7 ชั้น</h2><span class="rp-tag rp-doc">หน้าที่: ตามเอกสาร</span><span class="rp-tag rp-ok">Zod และจำนวนไฟล์: นับจาก code</span></div>
+<p>กดที่ชื่อชั้นเพื่อพับหรือกางกิ่งของชั้นนั้น แต่ละชั้นมี 4 ใบ: ทำ ห้าม ส่งต่อ และ Zod</p>
+<div class="rp-card rp-tr-wrap">
+<div class="rp-tr-bar"><button type="button" data-tree="open">กางทั้งหมด</button><button type="button" data-tree="close">พับทั้งหมด</button></div>
+<ul class="rp-tr">
+<li><span class="rp-tr-root">request หนึ่งครั้ง · ไหลลง ↓ ผลย้อนกลับขึ้น ↑</span>
+<ul>
+<li><details open><summary><span class="rp-n">1</span><span class="rp-nm">Routes</span><code>src/routes/</code><span class="rp-chip">22 ไฟล์</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">ทำ</span><span>กำหนด URL กับ HTTP method แล้วผูกเข้ากับ method ของ Controller ติดตัวกั้นสิทธิ์ที่จุดต่อเส้นทาง</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-no">ห้าม</span><span>มี business logic</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-ty">ส่งต่อ</span><span>HTTP request ให้ Controller</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-zd">Zod</span><span>ตัวกั้น (middleware) บางตัวอ่าน <code>req.body</code> เองแล้วตรวจด้วย Zod เช่น <code>forgotPasswordEmailRateLimit</code></span></li>
+</ul></details></li>
+<li><details open><summary><span class="rp-n">2</span><span class="rp-nm">Controller</span><code>src/controllers/</code><span class="rp-chip">22 ไฟล์</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">ทำ</span><span>แกะค่าจาก <code>req.body</code> <code>req.query</code> <code>req.params</code> ทีละ field แล้วส่ง <code>payload.data</code> ให้ UseCase</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-no">ห้าม</span><span>มี business logic · เรียก Repository · สร้าง error response เอง (ใช้ <code>try/catch</code> แล้ว <code>next(error)</code>)</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-ty">ส่งต่อ</span><span><code>T*Request</code> ที่ผ่านการตรวจแล้ว</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-zd">Zod</span><span>ตรวจข้อมูลที่มาจากภายนอก (<code>parse</code>/<code>safeParse</code> 146 จุด) ได้ <code>T*Request</code> ออกมา</span></li>
+</ul></details></li>
+<li><details open><summary><span class="rp-n">3</span><span class="rp-nm">UseCase</span><code>src/usecases/</code><span class="rp-chip">155 ไฟล์</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">ทำ</span><span>งานธุรกิจ 1 อย่างต่อ 1 ไฟล์ · ตัดข้อมูลผู้เรียก (<code>actorId</code>) ออกก่อนส่งต่อ · เรียก Service · ตรวจสิทธิ์กับข้อมูลชิ้นนั้น</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-no">ห้าม</span><span>แตะฐานข้อมูลโดยตรง · รู้เรื่อง HTTP</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-ty">ส่งต่อ</span><span><code>T*Payload</code> ของ Service</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-zd">Zod</span><span>ไม่ตรวจซ้ำ ข้อมูลที่รับมาเป็น <code>T*Request</code> ที่ตรวจแล้ว</span></li>
+</ul></details></li>
+<li><details open><summary><span class="rp-n">4</span><span class="rp-nm">Service</span><code>src/services/</code><span class="rp-chip">43 ไฟล์</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">ทำ</span><span>ฟังก์ชันที่ใช้ซ้ำได้ของแต่ละเรื่อง รับ <code>T*Payload</code> ของตัวเอง แล้วเรียก Repository</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-no">ห้าม</span><span>ประสานงานหลายขั้นที่ซับซ้อน (งานของ UseCase) · รับชนิดข้อมูลของ HTTP</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-ty">ส่งต่อ</span><span><code>T*Payload</code> ของ Repository</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-zd">Zod</span><span>ปกติไม่ตรวจ แต่ 2 จุดตรวจค่าก่อนใช้: <code>CveService</code> (ค่า <code>days</code>) และ <code>CveTrendDailyService</code> (ค่า window ของแต่ละแถว)</span></li>
+</ul></details></li>
+<li><details open><summary><span class="rp-n">5</span><span class="rp-nm">Repository</span><code>src/repositories/</code><span class="rp-chip">41 ไฟล์</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">ทำ</span><span>อ่านและเขียนฐานข้อมูลทั้งหมด เป็นชั้นเดียวที่ใช้ Sequelize · บันทึกคำสั่งที่ยิงด้วย <code>Logger.debug</code></span></li>
+<li class="rp-leaf"><span class="rp-lb rp-no">ห้าม</span><span>มี business logic</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-ty">ส่งต่อ</span><span>query ผ่าน Model</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-zd">Zod</span><span>ไม่ตรวจ ใช้ <code>T*Payload</code> ที่เป็น <code>type</code> ธรรมดา</span></li>
+</ul></details></li>
+<li><details open><summary><span class="rp-n">6</span><span class="rp-nm">Model</span><code>src/models/</code><span class="rp-chip">44 ไฟล์</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">ทำ</span><span>นิยามตาราง คอลัมน์ และความสัมพันธ์ระหว่างตาราง ชื่อไฟล์เป็นชื่อ entity เช่น <code>Event.ts</code></span></li>
+<li class="rp-leaf"><span class="rp-lb rp-no">ห้าม</span><span>มี business logic</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-zd">Zod</span><span>นิยามรูปร่างข้อมูลของโมเดลใน <code>src/schema/models/</code> (42 ไฟล์)</span></li>
+</ul></details></li>
+<li><details open><summary><span class="rp-n">7</span><span class="rp-nm">Database</span><code>MySQL 2 ฐาน</code><span class="rp-chip">secinsight · misp</span><span class="rp-arr">▶</span></summary>
+<ul>
+<li class="rp-leaf"><span class="rp-lb rp-do">มี</span><span><code>secinsight</code> เก็บข้อมูลของแอป · <code>misp</code> เก็บข้อมูลจาก MISP ส่วนใหญ่อ่านอย่างเดียว</span></li>
+<li class="rp-leaf"><span class="rp-lb rp-ty">เข้าถึง</span><span>ผ่าน Repository ทาง Model เท่านั้น</span></li>
+</ul></details></li>
+</ul></li>
+</ul>
+</div>
+<div class="rp-head"><span class="rp-num">2</span><h2 id="types">ชนิดข้อมูลเปลี่ยนทุกครั้งที่ข้ามชั้น</h2><span class="rp-tag rp-ok">ตรวจกับ code แล้ว</span></div>
+<p>แต่ละรอยต่อมีชนิดข้อมูลของตัวเอง ห้ามใช้ร่วมกัน เพราะรูปร่างที่เหมือนกันวันนี้จะต่างกันในวันหน้า Zod ใช้ตรวจข้อมูลที่มาจากภายนอก ส่วนข้อมูลที่ส่งกันเองภายในใช้ <code>type</code> ธรรมดาและไม่ตรวจซ้ำ</p>
+<div class="rp-card rp-scroll"><table>
+<thead><tr><th>รอยต่อ</th><th>ชนิด</th><th>สร้างด้วย</th><th>อยู่ที่</th></tr></thead>
+<tbody>
+<tr><td>Controller → UseCase</td><td><code>T*Request</code></td><td>Zod จาก <code>S*Request</code></td><td><code>src/schema/requests/&lt;domain&gt;/</code></td></tr>
+<tr><td>UseCase → Service</td><td><code>T*Payload</code></td><td><code>type</code> ธรรมดา ไม่ใช้ Zod</td><td><code>src/schema/payloads/services/</code></td></tr>
+<tr><td>Service → Repository</td><td><code>T*Payload</code></td><td><code>type</code> ธรรมดา ไม่ใช้ Zod</td><td><code>src/schema/payloads/repositories/</code></td></tr>
+<tr><td>ผลลัพธ์ที่ส่งกลับ</td><td><code>I*Response</code></td><td><code>interface</code></td><td><code>src/interfaces/&lt;domain&gt;/</code></td></tr>
+</tbody></table></div>
+<p class="rp-note">ไฟล์ payload ยังขึ้นต้นด้วย <code>S</code> เช่น <code>SEventServicePayload.ts</code> แต่ข้างในมีแค่ <code>T*</code> ไฟล์ payload 83 ไฟล์ไม่มีไฟล์ใด import Zod</p>
+<div class="rp-head"><span class="rp-num">3</span><h2 id="folders">แผนที่โฟลเดอร์ใน <code>src/</code></h2><span class="rp-tag rp-ok">ตรวจกับ code แล้ว</span></div>
+<div class="rp-grid">
+<div class="rp-card rp-mini"><code>routes/</code><span><code>health</code> <code>public</code> และ <code>v1/</code> ที่รวมเส้นทางมีเลขรุ่นทั้งหมด</span></div>
+<div class="rp-card rp-mini"><code>schema/</code><span>ชนิดข้อมูลขาเข้า <code>requests/</code> และของแต่ละชั้น <code>payloads/</code></span></div>
+<div class="rp-card rp-mini"><code>interfaces/</code><span>รูปร่างของผลลัพธ์ที่ส่งกลับ แยกตามเรื่อง</span></div>
+<div class="rp-card rp-mini"><code>middleware/</code><span>ตัวกั้น 7 ไฟล์: ตรวจตัวตนและบทบาท หัวข้อ cache งานตามเวลา จำกัดความถี่ reCAPTCHA log และตัวจัดการ error</span></div>
+<div class="rp-card rp-mini"><code>cron/</code><span>จุดเริ่มของงานตามเวลา 7 งาน</span></div>
+<div class="rp-card rp-mini"><code>helper/&lt;domain&gt;/</code><span>ฟังก์ชันธุรกิจล้วน ไม่อ่านไม่เขียนอะไร เรียกได้จาก Service เท่านั้น</span></div>
+<div class="rp-card rp-mini"><code>utils/</code><span>เครื่องมือกลางที่ไม่ผูกกับธุรกิจ และ <code>constants.ts</code></span></div>
+<div class="rp-card rp-mini"><code>config/</code><span>จุดเดียวที่อ่านค่าตั้งจากสภาพแวดล้อม ห้ามใช้ <code>process.env</code> ใน Service UseCase หรือ middleware</span></div>
+<div class="rp-card rp-mini"><code>infrastructure/</code><span>การเชื่อมต่อออกนอก เช่นฐานข้อมูล และการเปิด server</span></div>
+<div class="rp-card rp-mini"><code>errors/</code><span>ชนิด error ทั้งหมด สืบจาก <code>AppError</code></span></div>
+<div class="rp-card rp-mini"><code>abstracts/</code><span>คลาสแม่ของ Controller UseCase และ Service</span></div>
+<div class="rp-card rp-mini"><code>sequelize/</code><span>ไฟล์ปรับโครงสร้างฐานข้อมูลและข้อมูลตั้งต้น แยกตามฐาน</span></div>
+</div>
+<div class="rp-head"><span class="rp-num">4</span><h2 id="naming">กฎตั้งชื่อ</h2><span class="rp-tag rp-ok">ตรวจกับ code แล้ว</span></div>
+<div class="rp-card rp-scroll"><table>
+<thead><tr><th>สิ่งที่ตั้งชื่อ</th><th>รูปแบบ</th><th>ตัวอย่างจริง</th></tr></thead>
+<tbody>
+<tr><td>ไฟล์ Controller</td><td><code>&lt;Entity&gt;Controller.ts</code></td><td><code>AiInsightController.ts</code></td></tr>
+<tr><td>ไฟล์ UseCase</td><td><code>&lt;Action&gt;&lt;Entity&gt;UseCase.ts</code></td><td><code>ForgotPasswordUseCase.ts</code></td></tr>
+<tr><td>ไฟล์ Service</td><td><code>&lt;Entity&gt;Service.ts</code></td><td><code>EventService.ts</code></td></tr>
+<tr><td>ไฟล์ Repository</td><td><code>&lt;Entity&gt;Repository.ts</code></td><td><code>EventRepository.ts</code></td></tr>
+<tr><td>ไฟล์ Model</td><td>ชื่อ entity อย่างเดียว ไม่มีคำต่อท้าย</td><td><code>Event.ts</code> <code>KevProfile.ts</code></td></tr>
+<tr><td>ไฟล์ route</td><td><code>&lt;domain&gt;.routes.ts</code></td><td><code>auth.routes.ts</code></td></tr>
+<tr><td>ไฟล์ helper</td><td>camelCase</td><td><code>buildNewsCorpus.ts</code></td></tr>
+<tr><td>ไฟล์อื่น</td><td>PascalCase ยกเว้น <code>index.ts</code></td><td><code>Pagination.ts</code></td></tr>
+<tr><td>โฟลเดอร์</td><td>kebab-case ยกเว้นใน <code>src/helper/</code> ที่เป็น camelCase</td><td><code>organization-admin</code> <code>newsCorpus</code></td></tr>
+<tr><td>ตารางฐานข้อมูล</td><td>snake_case</td><td><code>users</code> <code>kev_profiles</code></td></tr>
+<tr><td>URL</td><td>kebab-case</td><td><code>/api/v1/thai-threat-news</code></td></tr>
+<tr><td>ตัวแปรและฟังก์ชัน</td><td>camelCase</td><td><code>findByEmail</code></td></tr>
+<tr><td>คลาส</td><td>PascalCase</td><td><code>EmailService</code></td></tr>
+<tr><td>method ของ Controller</td><td>camelCase ไม่ต่อท้ายด้วย <code>Controller</code></td><td><code>runCveSync</code></td></tr>
+</tbody></table></div>
+<div class="rp-head"><span class="rp-num">5</span><h2 id="routes">เส้นทางและตัวกั้นสิทธิ์</h2><span class="rp-tag rp-ok">ตรวจกับ code แล้ว</span></div>
+<p>ตัวกั้นสำหรับคนที่ล็อกอินติดที่จุดต่อเส้นทางใน <code>src/routes/v1/index.ts</code> ไม่ติดทีละ route ทุกเส้นทางใต้ <code>/api</code> ผ่านตัวจำกัดความถี่กลางก่อนเสมอ</p>
 
 \`\`\`diagram
 si-api-route-guards
 \`\`\`
 
-| กลุ่ม | เส้นทาง | ตัวกั้นที่จุดต่อ |
-| --- | --- | --- |
-| นอกเลขรุ่น | \`/api/health\` \`/api/public\` | ไม่ต้องล็อกอิน \`/api/public\` จำกัดความถี่ต่อ IP และทุกอย่างในนั้นเปิดให้ทุกคนอ่านได้โดยตั้งใจ |
-| ไม่มีตัวตรวจตัวตน | \`/auth\` \`/request-trial\` | ไม่มี \`authMiddleware\` |
-| ต้องล็อกอิน | \`/users\` \`/mfa\` \`/cves\` \`/attributes\` \`/events\` \`/thai-threat-news\` \`/cyberlen\` \`/commons\` \`/ai-insight\` \`/org-insight\` | \`authMiddleware\` |
-| ล็อกอินและมีบทบาท | \`/org-admin\` · \`/team-admin\` · \`/system-admin\` · \`/sale\` · \`/executive\` · \`/threat-news\` | \`ORG_ADMIN\` · \`TEAM_ADMIN\` · \`SYSTEM_ADMIN\` · \`SALE\` · \`ORG_ADMIN\` หรือ \`SYSTEM_ADMIN\` · \`SYSTEM_ADMIN\` \`ORG_ADMIN\` หรือ \`TEAM_ADMIN\` |
-| เครื่องเรียกเครื่อง | \`/external\` \`/internal/cron\` | ไม่มีที่จุดต่อ ตัวกั้นติดทีละ route ข้างในไฟล์ งานตามเวลาทั้ง 7 route ใช้ \`cronAuthMiddleware\` |
+<div class="rp-card rp-scroll"><table>
+<thead><tr><th>กลุ่ม</th><th>เส้นทาง</th><th>ตัวกั้นที่จุดต่อ</th></tr></thead>
+<tbody>
+<tr><td>นอกเลขรุ่น</td><td><code>/api/health</code> <code>/api/public</code></td><td>ไม่ต้องล็อกอิน <code>/api/public</code> จำกัดความถี่ต่อ IP และทุกอย่างในนั้นเปิดให้ทุกคนอ่านได้โดยตั้งใจ</td></tr>
+<tr><td>ไม่มีตัวตรวจตัวตน</td><td><code>/auth</code> <code>/request-trial</code></td><td>ไม่มี <code>authMiddleware</code></td></tr>
+<tr><td>ต้องล็อกอิน</td><td><code>/users</code> <code>/mfa</code> <code>/cves</code> <code>/attributes</code> <code>/events</code> <code>/thai-threat-news</code> <code>/cyberlen</code> <code>/commons</code> <code>/ai-insight</code> <code>/org-insight</code></td><td><code>authMiddleware</code></td></tr>
+<tr><td>ล็อกอินและมีบทบาท</td><td><code>/org-admin</code> · <code>/team-admin</code> · <code>/system-admin</code> · <code>/sale</code> · <code>/executive</code> · <code>/threat-news</code></td><td><code>ORG_ADMIN</code> · <code>TEAM_ADMIN</code> · <code>SYSTEM_ADMIN</code> · <code>SALE</code> · <code>ORG_ADMIN</code> หรือ <code>SYSTEM_ADMIN</code> · <code>SYSTEM_ADMIN</code> <code>ORG_ADMIN</code> หรือ <code>TEAM_ADMIN</code></td></tr>
+<tr><td>เครื่องเรียกเครื่อง</td><td><code>/external</code> <code>/internal/cron</code></td><td>ไม่มีที่จุดต่อ ตัวกั้นติดทีละ route ข้างในไฟล์ งานตามเวลาทั้ง 7 route ใช้ <code>cronAuthMiddleware</code></td></tr>
+</tbody></table></div>
+<p class="rp-note">เส้นทางที่ไม่ขึ้นต้นด้วย <code>/api</code> อยู่ใต้ <code>/api/v1</code> ทั้งหมด บทบาทอ้างผ่านค่าคงที่ <code>USER_ROLES</code> ห้ามพิมพ์ชื่อบทบาทเป็นข้อความตรง ๆ</p>
+<div class="rp-head"><span class="rp-num">6</span><h2 id="security">กฎความปลอดภัย</h2><span class="rp-tag rp-doc">ตามเอกสาร ยังไม่ได้ตรวจกับ code ทุกข้อ</span></div>
+<div class="rp-card"><ul class="rp-flat">
+<li>ข้อมูลที่มาจากภายนอกทุกตัวถือว่าอันตราย ต้องตรวจด้วย Zod ก่อนใช้ ส่วนใหญ่ตรวจที่ Controller แต่ตัวกั้นบางตัวและ Service บางจุดก็ตรวจด้วย</li>
+<li>ตรวจสิทธิ์สองชั้น: บทบาทตรวจที่จุดต่อเส้นทาง ส่วนความเป็นเจ้าของข้อมูลตรวจใน UseCase เพื่อกันการเปลี่ยนเลข id ใน URL ไปดูของคนอื่น</li>
+<li>ผู้ใช้เข้าถึงและแก้ได้เฉพาะข้อมูลของตัวเอง เว้นแต่มีบทบาทผู้ดูแลที่ให้สิทธิ์กว้างกว่า</li>
+<li>ค่าของผู้เรียกที่มากับ request เชื่อไม่ได้ UseCase ต้องดึงค่าจริงจากฐานข้อมูลใหม่</li>
+<li>ห้ามฝังรหัสลับใน code แม่แบบคือไฟล์ <code>1pw.&lt;environment&gt;.env</code> แล้วเติมค่าจาก 1Password ด้วย <code>bun run env:dev</code></li>
+<li>ห้ามบันทึกรหัสผ่าน token กุญแจ API หรือข้อมูลที่ระบุตัวบุคคลลง log</li>
+<li>ข้อความ error ที่ส่งกลับต้องกลาง ๆ ไม่เผยรายละเอียดภายในระบบ</li>
+<li>ข้อมูลอ่อนไหวต้องเข้ารหัสทั้งตอนส่งและตอนเก็บ</li>
+<li>ไฟล์อัปโหลด: ตรวจชนิดและขนาด สแกนมัลแวร์ เก็บในที่ไม่เปิดสาธารณะ และส่งกลับผ่านเส้นทางที่ตรวจสิทธิ์</li>
+</ul></div>
+<div class="rp-head"><span class="rp-num">7</span><h2 id="runtime">error ความเร็ว และงานเบื้องหลัง</h2><span class="rp-tag rp-ok">ตรวจกับ code แล้ว</span></div>
+<div class="rp-two">
+<div class="rp-card rp-panel"><h3>error</h3><ul class="rp-list">
+<li>UseCase และ Service โยน error ที่มีชนิดชัดเจน ตัวกลางตัวเดียวแปลงเป็น status code และ JSON</li>
+<li>ชนิดที่มี: <code>NotFoundError</code> <code>ValidationError</code> <code>ActorPasswordError</code> <code>AuthenticationError</code> <code>AuthorizationError</code> <code>ConflictError</code> <code>RateLimitError</code> <code>ConfigurationError</code> <code>UpstreamError</code> <code>BadGatewayError</code></li></ul></div>
+<div class="rp-card rp-panel"><h3>ความเร็ว</h3><ul class="rp-list">
+<li>foreign key ทุกตัวต้องมี index</li>
+<li>คอลัมน์ที่ใช้ใน <code>WHERE</code> <code>JOIN</code> หรือ <code>ORDER BY</code> บ่อยต้องมี index ด้วย คนเขียน feature เป็นคนเพิ่ม</li></ul></div>
+<div class="rp-card rp-panel"><h3>งานเบื้องหลัง</h3><ul class="rp-list">
+<li>ระบบนี้ไม่มีคิวงาน</li>
+<li>งานตามเวลา: Google Cloud Scheduler ยิง <code>POST /api/v1/internal/cron/*</code> จุดเริ่มงานอยู่ใน <code>src/cron/</code></li>
+<li>งานตามเวลาต้องรันซ้ำได้โดยผลไม่เปลี่ยน เพราะตัวตั้งเวลาอาจยิงซ้ำ</li>
+<li>อีเมลส่งในรอบ request เดียวกัน UseCase รอ <code>EmailService</code> หลังเขียนฐานข้อมูลสำเร็จ</li></ul></div>
+</div>
+<div class="rp-head"><span class="rp-num">8</span><h2 id="commands">คำสั่งที่ใช้บ่อย</h2><span class="rp-tag rp-ok">ตรวจกับ code แล้ว</span></div>
 
-เส้นทางที่ไม่ขึ้นต้นด้วย \`/api\` อยู่ใต้ \`/api/v1\` ทั้งหมด บทบาทอ้างผ่านค่าคงที่ \`USER_ROLES\` ห้ามพิมพ์ชื่อบทบาทเป็นข้อความตรง ๆ
-
-## 6 กฎความปลอดภัย ตามเอกสาร ยังไม่ได้ตรวจกับ code ทุกข้อ
-
-- ข้อมูลที่มาจากภายนอกทุกตัวถือว่าอันตราย ต้องตรวจด้วย Zod ก่อนใช้ ส่วนใหญ่ตรวจที่ Controller แต่ตัวกั้นบางตัวและ Service บางจุดก็ตรวจด้วย
-- ตรวจสิทธิ์สองชั้น: บทบาทตรวจที่จุดต่อเส้นทาง ส่วนความเป็นเจ้าของข้อมูลตรวจใน UseCase เพื่อกันการเปลี่ยนเลข id ใน URL ไปดูของคนอื่น
-- ผู้ใช้เข้าถึงและแก้ได้เฉพาะข้อมูลของตัวเอง เว้นแต่มีบทบาทผู้ดูแลที่ให้สิทธิ์กว้างกว่า
-- ค่าของผู้เรียกที่มากับ request เชื่อไม่ได้ UseCase ต้องดึงค่าจริงจากฐานข้อมูลใหม่
-- ห้ามฝังรหัสลับใน code แม่แบบคือไฟล์ \`1pw.<environment>.env\` แล้วเติมค่าจาก 1Password ด้วย \`bun run env:dev\`
-- ห้ามบันทึกรหัสผ่าน token กุญแจ API หรือข้อมูลที่ระบุตัวบุคคลลง log
-- ข้อความ error ที่ส่งกลับต้องกลาง ๆ ไม่เผยรายละเอียดภายในระบบ
-- ข้อมูลอ่อนไหวต้องเข้ารหัสทั้งตอนส่งและตอนเก็บ
-- ไฟล์อัปโหลด: ตรวจชนิดและขนาด สแกนมัลแวร์ เก็บในที่ไม่เปิดสาธารณะ และส่งกลับผ่านเส้นทางที่ตรวจสิทธิ์
-
-## 7 error ความเร็ว และงานเบื้องหลัง ตรวจกับ code แล้ว
-
-### error
-
-- UseCase และ Service โยน error ที่มีชนิดชัดเจน ตัวกลางตัวเดียวแปลงเป็น status code และ JSON
-- ชนิดที่มี: \`NotFoundError\` \`ValidationError\` \`ActorPasswordError\` \`AuthenticationError\` \`AuthorizationError\` \`ConflictError\` \`RateLimitError\` \`ConfigurationError\` \`UpstreamError\` \`BadGatewayError\`
-
-### ความเร็ว
-
-- foreign key ทุกตัวต้องมี index
-- คอลัมน์ที่ใช้ใน \`WHERE\` \`JOIN\` หรือ \`ORDER BY\` บ่อยต้องมี index ด้วย คนเขียน feature เป็นคนเพิ่ม
-
-### งานเบื้องหลัง
-
-- ระบบนี้ไม่มีคิวงาน
-- งานตามเวลา: Google Cloud Scheduler ยิง \`POST /api/v1/internal/cron/*\` จุดเริ่มงานอยู่ใน \`src/cron/\`
-- งานตามเวลาต้องรันซ้ำได้โดยผลไม่เปลี่ยน เพราะตัวตั้งเวลาอาจยิงซ้ำ
-- อีเมลส่งในรอบ request เดียวกัน UseCase รอ \`EmailService\` หลังเขียนฐานข้อมูลสำเร็จ
-
-## 8 คำสั่งที่ใช้บ่อย ตรวจกับ code แล้ว
-
-\`\`\`text
+\`\`\`bash
 # ติดตั้งและตั้งค่า
 bun install
 bun run env:dev                  # เติมค่าลับจาก 1Password ลง .env
@@ -3757,40 +3715,34 @@ bun run lint:fix
 bun run typecheck
 \`\`\`
 
-ระวัง: \`bun test\` ที่ไม่มีคำว่า \`run\` จะเปิดตัวทดสอบของ Bun เอง ไม่ใช่ Jest ต้องใช้ \`bun run test\` ส่วน Node.js รุ่น 18 ขึ้นไปยังต้องลงไว้ในเครื่อง เพราะเครื่องมือตรวจ commit เรียกผ่าน \`npx\`
-
-## 9 ก่อนรวม code 3 ด่าน: ตามเอกสาร ตัวตรวจตอน commit: ตรวจกับ code แล้ว
+<p class="rp-note">ระวัง: <code>bun test</code> ที่ไม่มีคำว่า <code>run</code> จะเปิดตัวทดสอบของ Bun เอง ไม่ใช่ Jest ต้องใช้ <code>bun run test</code> ส่วน Node.js รุ่น 18 ขึ้นไปยังต้องลงไว้ในเครื่อง เพราะเครื่องมือตรวจ commit เรียกผ่าน <code>npx</code></p>
+<div class="rp-head"><span class="rp-num">9</span><h2 id="review">ก่อนรวม code</h2><span class="rp-tag rp-doc">3 ด่าน: ตามเอกสาร</span><span class="rp-tag rp-ok">ตัวตรวจตอน commit: ตรวจกับ code แล้ว</span></div>
 
 \`\`\`diagram
 si-api-review-gates
 \`\`\`
 
-### 3 ด่าน
-
-- เครื่องตรวจอัตโนมัติ: ESLint SonarQube และตัวสแกนช่องโหว่
-- เจ้าของงานตรวจงานตัวเองเทียบกับกฎชุดนี้
-- คนอื่นอย่างน้อย 1 คนอนุมัติ
-
-### ตัวตรวจตอน commit
-
-- ก่อน commit: ESLint และ Prettier กับไฟล์ \`.ts\` ที่เตรียมส่ง Prettier กับ \`.json\` และ \`.md\` แล้วตามด้วย \`bun typecheck\` และสแกนรหัสลับ
-- ข้อความ commit ต้องเป็นรูปแบบ \`<type>(<scope>): <subject>\`
-
-## ! ยังไม่ได้ตรวจ และเรื่องที่ค้าง
-
-- หน้านี้สรุปจาก \`docs/team/standards/code-base-api.md\` ฉบับที่แก้เมื่อ 2026-12-11 ซึ่งยังไม่ได้ commit
-- กฎเรื่องเข้ารหัสข้อมูล สแกนมัลแวร์ของไฟล์อัปโหลด และตัวสแกนช่องโหว่ เป็นคำของเอกสาร ยังไม่ได้ดูว่า code ทำครบ
-- เอกสารบอกว่าชุด integration ทดสอบกับฐานข้อมูลจริง ยังไม่ได้เทียบกับการตั้งค่าของชุดทดสอบ
-- ตัวกั้นของ \`/external\` และของเส้นทาง \`/users\` ชุดที่ไม่ผ่าน \`authMiddleware\` อยู่ในไฟล์ route ซึ่งยังไม่ได้เปิดดู
-- ข้อ "อีเมลส่งหลังเขียนฐานข้อมูล" เปิดดู UseCase เดียวจาก 27 จุดที่เรียก \`EmailService\`
-- เอกสารข้างเคียง 2 ไฟล์ยังไม่ตรงกับ code: \`docs/team/server-side/project-structure.md\` และ \`docs/team/standards/README.md\`
-- package \`cron\` ยังอยู่ในรายการ dependency แต่ไม่มีไฟล์ใด import
-- เลขเอกสารบันทึกการตัดสินใจซ้ำกัน 2 คู่ใน \`docs/adr/\`: \`0040\` และ \`0041\`
-
-อ่านจบแล้ว เก่งมาก!  
-ที่มา: \`docs/team/standards/code-base-api.md\` เทียบกับ code ใน \`src/\` \`package.json\` และ \`Dockerfile\` · จำนวนไฟล์นับเมื่อ 2026-12-11
-
-สู้ ๆ นะ!`,
+<div class="rp-two">
+<div class="rp-card rp-panel"><h3>3 ด่าน</h3><ul class="rp-list">
+<li>เครื่องตรวจอัตโนมัติ: ESLint SonarQube และตัวสแกนช่องโหว่</li>
+<li>เจ้าของงานตรวจงานตัวเองเทียบกับกฎชุดนี้</li>
+<li>คนอื่นอย่างน้อย 1 คนอนุมัติ</li></ul></div>
+<div class="rp-card rp-panel"><h3>ตัวตรวจตอน commit</h3><ul class="rp-list">
+<li>ก่อน commit: ESLint และ Prettier กับไฟล์ <code>.ts</code> ที่เตรียมส่ง Prettier กับ <code>.json</code> และ <code>.md</code> แล้วตามด้วย <code>bun typecheck</code> และสแกนรหัสลับ</li>
+<li>ข้อความ commit ต้องเป็นรูปแบบ <code>&lt;type&gt;(&lt;scope&gt;): &lt;subject&gt;</code></li></ul></div>
+</div>
+<div class="rp-head"><span class="rp-num">!</span><h2 id="gaps">ยังไม่ได้ตรวจ และเรื่องที่ค้าง</h2></div>
+<div class="rp-card rp-todo"><ul class="rp-flat">
+<li>หน้านี้สรุปจาก <code>docs/team/standards/code-base-api.md</code> ฉบับที่แก้เมื่อ 2026-12-11 ซึ่งยังไม่ได้ commit</li>
+<li>กฎเรื่องเข้ารหัสข้อมูล สแกนมัลแวร์ของไฟล์อัปโหลด และตัวสแกนช่องโหว่ เป็นคำของเอกสาร ยังไม่ได้ดูว่า code ทำครบ</li>
+<li>เอกสารบอกว่าชุด integration ทดสอบกับฐานข้อมูลจริง ยังไม่ได้เทียบกับการตั้งค่าของชุดทดสอบ</li>
+<li>ตัวกั้นของ <code>/external</code> และของเส้นทาง <code>/users</code> ชุดที่ไม่ผ่าน <code>authMiddleware</code> อยู่ในไฟล์ route ซึ่งยังไม่ได้เปิดดู</li>
+<li>ข้อ "อีเมลส่งหลังเขียนฐานข้อมูล" เปิดดู UseCase เดียวจาก 27 จุดที่เรียก <code>EmailService</code></li>
+<li>เอกสารข้างเคียง 2 ไฟล์ยังไม่ตรงกับ code: <code>docs/team/server-side/project-structure.md</code> และ <code>docs/team/standards/README.md</code></li>
+<li>package <code>cron</code> ยังอยู่ในรายการ dependency แต่ไม่มีไฟล์ใด import</li>
+<li>เลขเอกสารบันทึกการตัดสินใจซ้ำกัน 2 คู่ใน <code>docs/adr/</code>: <code>0040</code> และ <code>0041</code></li>
+</ul></div>
+<p class="rp-foot">อ่านจบแล้ว เก่งมาก!<br>ที่มา: <code>docs/team/standards/code-base-api.md</code> เทียบกับ code ใน <code>src/</code> <code>package.json</code> และ <code>Dockerfile</code> · จำนวนไฟล์นับเมื่อ 2026-12-11</p>`,
       },
     ],
   };
