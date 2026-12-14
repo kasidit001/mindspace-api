@@ -10,12 +10,31 @@ const embeddings = new OpenAIEmbeddings({
   configuration: { baseURL: OPENROUTER_BASE_URL },
 });
 
+/**
+ * Reference-page lessons (`rp-*` classes) are written as HTML: turn them into plain text
+ * with a paragraph break after each block, so the markup is neither embedded nor quoted
+ * by the tutor. Other lessons are left alone -- their `<...>` is code.
+ */
+function plainText(content: string): string {
+  if (!content.includes('class="rp-')) return content;
+  return content
+    .replace(/<\/(p|div|li|h[1-6]|tr|ul|ol|table|details|summary|nav)>/g, "\n\n")
+    .replace(/<\/t[dh]>/g, " | ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/[ \t]+/g, " ");
+}
+
 /** Splits lesson content into ~maxChars chunks on paragraph boundaries. */
 export function chunkText(content: string, maxChars = 1200): string[] {
-  const paragraphs = content
+  const paragraphs = plainText(content)
     .split(/\n\s*\n/)
     .map((p) => p.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    // One huge block (no blank lines) would exceed the embedding model's input limit.
+    .flatMap((p) => p.match(new RegExp(`[\\s\\S]{1,${maxChars * 4}}`, "g")) ?? []);
 
   const chunks: string[] = [];
   let current = "";
