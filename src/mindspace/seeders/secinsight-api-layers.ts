@@ -1,4 +1,5 @@
 import type { SeedCourse } from "./types";
+import { codeRulesHtml } from "../content/secinsight-code-rules";
 
 const course: SeedCourse = {
     slug: "secinsight-api-layers",
@@ -3743,6 +3744,16 @@ si-api-review-gates
 <li>เลขเอกสารบันทึกการตัดสินใจซ้ำกัน 2 คู่ใน <code>docs/adr/</code>: <code>0040</code> และ <code>0041</code></li>
 </ul></div>
 <p class="rp-foot">อ่านจบแล้ว เก่งมาก!<br>ที่มา: <code>docs/team/standards/code-base-api.md</code> เทียบกับ code ใน <code>src/</code> <code>package.json</code> และ <code>Dockerfile</code> · จำนวนไฟล์นับเมื่อ 2026-12-11</p>`,
+      },
+      {
+        slug: "code-rules-api-ui",
+        titleEn: "Code Rules Lab: API and UI (inno-skills v3.6.3)",
+        titleTh: "แล็บกฎโค้ด API และ UI (inno-skills v3.6.3)",
+        order: 39,
+        sectionEn: "Standards Lab",
+        sectionTh: "แล็บมาตรฐาน",
+        contentEn: codeRulesHtml,
+        contentTh: codeRulesHtml,
       },
     ],
   };
