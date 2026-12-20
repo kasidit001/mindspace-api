@@ -5,6 +5,9 @@
   "private": true,
   "scripts": {
     "dev": "bun --watch index.ts",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f postgres",
     "seed": "bun run src/mindspace/seed.ts",
     "migrate": "bun run src/mindspace/migrate.ts up",
     "prune": "bun run src/mindspace/prune.ts",
